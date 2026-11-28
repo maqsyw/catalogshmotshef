@@ -301,13 +301,23 @@
     .product-footer {
       display: flex;
       flex-direction: column;
-      gap: 8px;
+      gap: 6px;
       margin-top: auto;
     }
 
     .product-price {
       font-size: 0.95rem;
       font-weight: 600;
+    }
+
+    .card-bundle-hint {
+      font-size: 0.68rem;
+      line-height: 1.3;
+      color: var(--text-muted);
+    }
+
+    .card-bundle-hint.active {
+      color: #34c759;
     }
 
     .action-btn {
@@ -432,7 +442,7 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
-      margin-bottom: 16px;
+      margin-bottom: 12px;
     }
 
     .modal-title {
@@ -446,6 +456,22 @@
       color: var(--text-muted);
       font-size: 1.5rem;
       cursor: pointer;
+    }
+
+    .cart-shipping-hint {
+      background-color: #1a1a1d;
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-size: 0.78rem;
+      line-height: 1.4;
+      color: var(--text-muted);
+      margin-bottom: 14px;
+    }
+
+    .cart-shipping-hint.unlocked {
+      border-color: rgba(52, 199, 89, 0.35);
+      color: #34c759;
     }
 
     .cart-items-list {
@@ -604,6 +630,7 @@
         <div class="modal-title">Ваш выбор</div>
         <button class="modal-close" onclick="closeCartModalDirect()">&times;</button>
       </div>
+      <div id="cartShippingHint" class="cart-shipping-hint"></div>
       <div id="cartItemsList" class="cart-items-list"></div>
       <div class="order-options">
         <div class="order-label">Способ получения</div>
@@ -652,6 +679,30 @@
     let selectedDeliveryMethod = 'Встреча в Кишинёве';
 
     const CSV_URL = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vQd7Cly6op0lIJW7DB7ari7rIN9OP_Q_wt3xeykDCjahiyIBp4kY6qzsI-zLbcndE6BFzLntFgUWMek/pub?output=csv';
+
+    function getBundleShippingHintText(count) {
+      if (count >= 2) {
+        return 'Бесплатная доставка за комплект учтена при оформлении';
+      }
+      return 'Добавь ещё 1 вещь — сделаем бесплатную доставку на комплект';
+    }
+
+    function updateBundleShippingUI() {
+      const hasBundleShipping = cart.length >= 2;
+      const hintText = getBundleShippingHintText(cart.length);
+
+      const modalHint = document.getElementById('cartShippingHint');
+      if (modalHint) {
+        modalHint.style.display = cart.length > 0 ? 'block' : 'none';
+        modalHint.textContent = hintText;
+        modalHint.classList.toggle('unlocked', hasBundleShipping);
+      }
+
+      document.querySelectorAll('.product-card .card-bundle-hint').forEach(el => {
+        el.textContent = hintText;
+        el.classList.toggle('active', hasBundleShipping);
+      });
+    }
 
     function renderSkeletons(count = 6) {
       const catalogEl = document.getElementById('catalog');
@@ -955,7 +1006,9 @@
     function updateCounters() {
       const favCountEl = document.getElementById('favCount');
       if (favCountEl) favCountEl.innerText = favorites.length;
-      updateFilteredCatalogCount();
+      if (currentTab === 'catalog') {
+        updateFilteredCatalogCount();
+      }
     }
 
     function syncCardStateInDOM(id) {
@@ -1021,6 +1074,9 @@
         return;
       }
 
+      const bundleHintText = getBundleShippingHintText(cart.length);
+      const hasBundleShipping = cart.length >= 2;
+
       products.forEach(item => {
         const inCart = cart.includes(item.id);
         const isLiked = favorites.includes(item.id);
@@ -1044,6 +1100,7 @@
             </div>
             <div class="product-footer">
               <div class="product-price">${item.price || '0'} ЛЕЙ</div>
+              <div class="card-bundle-hint ${hasBundleShipping ? 'active' : ''}">${bundleHintText}</div>
               <button class="action-btn ${inCart ? 'in-cart' : ''}" onclick="toggleCart('${item.id}')">
                 ${inCart ? 'В корзине ✓' : 'В корзину'}
               </button>
@@ -1194,6 +1251,8 @@
       const countText = document.getElementById('cartCountText');
       const totalPriceEl = document.getElementById('cartTotalPrice');
 
+      updateBundleShippingUI();
+
       if (!cartBar) return;
 
       if (cart.length === 0) {
@@ -1237,6 +1296,7 @@
 
         const row = document.createElement('div');
         row.className = 'cart-item-row';
+        row.setAttribute('data-cart-id', String(id));
         row.innerHTML = `
           <div>
             <div style="font-size:0.85rem; font-weight:500;">${product.title} (${product.size})</div>
@@ -1246,6 +1306,8 @@
         `;
         listEl.appendChild(row);
       });
+
+      updateBundleShippingUI();
 
       const modal = document.getElementById('cartModal');
       if (modal) modal.classList.add('open');
@@ -1266,15 +1328,19 @@
       saveCart();
       updateCartUI();
       syncCardStateInDOM(id);
-      openCartModal();
-      if (cart.length === 0) closeCartModal();
+
+      const safeId = String(id).replace(/"/g, '\\"');
+      const row = document.querySelector(`#cartItemsList .cart-item-row[data-cart-id="${safeId}"]`);
+      if (row) row.remove();
+
+      if (cart.length === 0) {
+        closeCartModal();
+      }
     }
 
-    function sendOrderToManager() {
-      if (cart.length === 0) return;
-
+    function buildOrderText(includeLinks = true) {
       const commentInput = document.getElementById('orderCommentInput');
-      const commentText = commentInput ? commentInput.value.trim() : '';
+      const commentText = commentInput ? commentInput.value.trim().slice(0, 300) : '';
 
       let orderText = "🛍 Заказ из каталога «ОДЕЖДА У ШЕФА🥩»:\n\n";
       let totalSum = 0;
@@ -1282,25 +1348,70 @@
       cart.forEach((id, index) => {
         const product = allProducts.find(p => p.id === id);
         if (product) {
-          orderText += `${index + 1}. ${product.title} (Размер: ${product.size}) — ${product.price} ЛЕЙ\n`;
-          orderText += `🔗 Ссылка: ${product.post_link}\n\n`;
+          orderText += `${index + 1}. ${product.title} (${product.size}) — ${product.price} ЛЕЙ\n`;
+          if (includeLinks && product.post_link && product.post_link !== '#') {
+            orderText += `🔗 ${product.post_link}\n`;
+          }
+          orderText += `\n`;
           totalSum += Number(product.price) || 0;
         }
       });
 
       orderText += `📦 Получение: ${selectedDeliveryMethod}\n`;
+      if (cart.length >= 2) {
+        orderText += `🚚 Доставка: бесплатная за комплект (2+ вещей)\n`;
+      }
       if (commentText) {
         orderText += `💬 Комментарий: ${commentText}\n`;
       }
       orderText += `💰 Общая сумма: ${totalSum} ЛЕЙ`;
+      return orderText;
+    }
 
+    function openTelegramOrderLink(text) {
       const managerUsername = "shmotshefsms";
-      const telegramUrl = `https://t.me/${managerUsername}?text=` + encodeURIComponent(orderText);
+      const telegramUrl = `https://t.me/${managerUsername}?text=` + encodeURIComponent(text);
 
       if (window.Telegram && window.Telegram.WebApp && window.Telegram.WebApp.openTelegramLink) {
         window.Telegram.WebApp.openTelegramLink(telegramUrl);
       } else {
         window.open(telegramUrl, '_blank');
+      }
+    }
+
+    function sendOrderToManager() {
+      if (cart.length === 0) return;
+
+      const fullOrderText = buildOrderText(true);
+      const compactOrderText = buildOrderText(false);
+      const managerUsername = "shmotshefsms";
+      const maxEncodedLength = 1800;
+
+      const fullEncoded = encodeURIComponent(fullOrderText);
+      if (fullEncoded.length <= maxEncodedLength) {
+        openTelegramOrderLink(fullOrderText);
+        return;
+      }
+
+      const compactEncoded = encodeURIComponent(compactOrderText);
+      if (compactEncoded.length <= maxEncodedLength) {
+        openTelegramOrderLink(compactOrderText);
+        return;
+      }
+
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(fullOrderText).catch(() => {});
+      }
+
+      const shortFallbackText = `🛍 Заказ (${cart.length} шт.) — текст заказа скопирован в буфер обмена. Вставь его в чат.`;
+      const fallbackUrl = `https://t.me/${managerUsername}?text=` + encodeURIComponent(shortFallbackText);
+
+      showToast("Заказ большой — полный текст скопирован в буфер обмена 📋");
+
+      if (window.Telegram && window.Telegram.WebApp && window.Telegram.WebApp.openTelegramLink) {
+        window.Telegram.WebApp.openTelegramLink(fallbackUrl);
+      } else {
+        window.open(fallbackUrl, '_blank');
       }
     }
 
