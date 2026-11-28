@@ -7,12 +7,16 @@
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <style>
     :root {
-      --bg-color: #0b0b0c;
-      --card-bg: #141416;
-      --accent-color: #f3f3f3;
+      --bg-color: #09090b;
+      --card-bg: #131316;
+      --elevated-bg: #1a1a1f;
+      --accent-color: #f5f5f7;
+      --gold-accent: #e5c17b;
+      --success-color: #34c759;
       --text-main: #ffffff;
-      --text-muted: #8e8e93;
+      --text-muted: #9898a0;
       --border-color: rgba(255, 255, 255, 0.08);
+      --border-strong: rgba(255, 255, 255, 0.16);
       --safe-bottom: env(safe-area-inset-bottom, 0px);
       --safe-top: env(safe-area-inset-top, 0px);
     }
@@ -27,8 +31,12 @@
 
     body {
       background-color: var(--bg-color);
+      background-image:
+        radial-gradient(circle at 50% -10%, rgba(255, 255, 255, 0.06), transparent 55%),
+        linear-gradient(180deg, #0b0b0e 0%, #09090b 100%);
       color: var(--text-main);
-      padding: calc(16px + var(--safe-top)) 16px calc(108px + var(--safe-bottom));
+      padding: calc(16px + var(--safe-top)) 16px calc(114px + var(--safe-bottom));
+      min-height: 100vh;
     }
 
     body.modal-open {
@@ -36,24 +44,51 @@
     }
 
     header {
-      margin-bottom: 20px;
+      margin-bottom: 18px;
       text-align: center;
-      padding-top: 8px;
+      padding: 12px 14px 14px;
+      border-radius: 18px;
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.035) 0%, rgba(255, 255, 255, 0.01) 100%);
+      border: 1px solid var(--border-color);
     }
 
     header h1 {
-      font-size: 1.25rem;
-      font-weight: 600;
-      letter-spacing: 0.15em;
+      font-size: 1.2rem;
+      font-weight: 700;
+      letter-spacing: 0.18em;
       text-transform: uppercase;
     }
 
     header p {
-      font-size: 0.75rem;
+      font-size: 0.7rem;
       color: var(--text-muted);
       margin-top: 6px;
-      letter-spacing: 0.05em;
+      letter-spacing: 0.12em;
       text-transform: uppercase;
+    }
+
+    .trust-strip {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 10px;
+    }
+
+    .trust-pill {
+      font-size: 0.68rem;
+      color: #d4d4d8;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      padding: 4px 9px;
+      border-radius: 999px;
+      letter-spacing: 0.02em;
+    }
+
+    .trust-pill.gold {
+      color: var(--gold-accent);
+      border-color: rgba(229, 193, 123, 0.24);
+      background: rgba(229, 193, 123, 0.07);
     }
 
     .toast-banner {
@@ -61,11 +96,12 @@
       top: calc(16px + var(--safe-top));
       left: 16px;
       right: 16px;
-      background-color: #1f1f23;
+      background-color: rgba(26, 26, 31, 0.96);
+      backdrop-filter: blur(14px);
       color: #ffffff;
       padding: 14px 16px;
-      border-radius: 14px;
-      border: 1px solid rgba(255, 255, 255, 0.2);
+      border-radius: 15px;
+      border: 1px solid var(--border-strong);
       font-size: 0.82rem;
       font-weight: 500;
       line-height: 1.45;
@@ -73,7 +109,7 @@
       text-align: center;
       z-index: 999;
       display: none;
-      box-shadow: 0 8px 24px rgba(0,0,0,0.6);
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.65);
     }
 
     .nav-tabs {
@@ -84,10 +120,10 @@
 
     .tab-btn {
       flex: 1;
-      padding: 10px;
+      padding: 11px;
       background-color: var(--card-bg);
       border: 1px solid var(--border-color);
-      border-radius: 12px;
+      border-radius: 13px;
       color: var(--text-muted);
       font-size: 0.8rem;
       font-weight: 600;
@@ -102,8 +138,9 @@
 
     .tab-btn.active {
       background-color: var(--accent-color);
-      color: var(--bg-color);
+      color: #09090b;
       border-color: var(--accent-color);
+      box-shadow: 0 6px 18px rgba(245, 245, 247, 0.12);
     }
 
     .search-bar {
@@ -117,9 +154,15 @@
       background-color: var(--card-bg);
       color: var(--text-main);
       border: 1px solid var(--border-color);
-      border-radius: 12px;
+      border-radius: 13px;
       font-size: 0.85rem;
       outline: none;
+      transition: border-color 0.2s ease, background-color 0.2s ease;
+    }
+
+    .search-input:focus {
+      border-color: var(--border-strong);
+      background-color: var(--elevated-bg);
     }
 
     .clear-search-btn {
@@ -145,6 +188,44 @@
       display: flex;
     }
 
+    /* Быстрые чипсы категорий */
+    .category-chips-wrap {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+      margin-bottom: 12px;
+      scrollbar-width: none;
+      -ms-overflow-style: none;
+    }
+
+    .category-chips-wrap::-webkit-scrollbar {
+      display: none;
+    }
+
+    .category-chip {
+      flex-shrink: 0;
+      padding: 7px 14px;
+      border-radius: 999px;
+      background-color: var(--card-bg);
+      border: 1px solid var(--border-color);
+      color: var(--text-muted);
+      font-size: 0.76rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease, transform 0.14s ease;
+    }
+
+    .category-chip:active {
+      transform: scale(0.95);
+    }
+
+    .category-chip.active {
+      background-color: var(--accent-color);
+      color: #09090b;
+      border-color: var(--accent-color);
+    }
+
     .filters-section {
       display: grid;
       grid-template-columns: 1fr 1fr auto;
@@ -159,7 +240,7 @@
       background-color: var(--card-bg);
       color: var(--text-main);
       border: 1px solid var(--border-color);
-      border-radius: 12px;
+      border-radius: 13px;
       font-size: 0.82rem;
       outline: none;
     }
@@ -169,7 +250,7 @@
       background-color: var(--card-bg);
       color: var(--text-main);
       border: 1px solid var(--border-color);
-      border-radius: 12px;
+      border-radius: 13px;
       font-size: 0.78rem;
       font-weight: 600;
       cursor: pointer;
@@ -217,7 +298,7 @@
 
     .reset-filters-btn.primary {
       background-color: var(--accent-color);
-      color: var(--bg-color);
+      color: #09090b;
       border-color: var(--accent-color);
       padding: 10px 18px;
       font-size: 0.8rem;
@@ -229,8 +310,8 @@
       display: none;
       flex-direction: column;
       gap: 10px;
-      background-color: #16161a;
-      border: 1px solid rgba(255, 255, 255, 0.14);
+      background: linear-gradient(145deg, #17171c 0%, #131317 100%);
+      border: 1px solid rgba(229, 193, 123, 0.22);
       border-radius: 16px;
       padding: 14px;
       margin-bottom: 14px;
@@ -241,7 +322,7 @@
     }
 
     .fav-reminder-title {
-      font-size: 0.85rem;
+      font-size: 0.86rem;
       font-weight: 600;
       line-height: 1.35;
     }
@@ -250,7 +331,7 @@
       font-size: 0.75rem;
       color: var(--text-muted);
       line-height: 1.4;
-      margin-top: 2px;
+      margin-top: 3px;
     }
 
     .fav-reminder-actions {
@@ -266,7 +347,7 @@
       font-weight: 700;
       cursor: pointer;
       border: 1px solid var(--border-color);
-      background-color: #1f1f24;
+      background-color: var(--elevated-bg);
       color: var(--text-main);
       text-align: center;
       transition: transform 0.14s ease, background-color 0.2s ease;
@@ -278,7 +359,7 @@
 
     .fav-reminder-btn.primary {
       background-color: var(--accent-color);
-      color: var(--bg-color);
+      color: #09090b;
       border-color: var(--accent-color);
     }
 
@@ -307,7 +388,7 @@
     .skeleton-box {
       position: relative;
       overflow: hidden;
-      background-color: #1b1b1f;
+      background-color: #1b1b20;
     }
 
     .skeleton-box::after {
@@ -373,14 +454,20 @@
     }
 
     .product-card {
-      background-color: var(--card-bg);
+      background: linear-gradient(180deg, #16161a 0%, #121215 100%);
       border: 1px solid var(--border-color);
-      border-radius: 16px;
+      border-radius: 17px;
       overflow: hidden;
       display: flex;
       flex-direction: column;
       position: relative;
-      transition: border-color 0.2s ease, transform 0.16s ease;
+      box-shadow: 0 8px 22px rgba(0, 0, 0, 0.28);
+      transition: border-color 0.22s ease, transform 0.16s ease, box-shadow 0.22s ease;
+    }
+
+    .product-card:hover {
+      border-color: var(--border-strong);
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.42);
     }
 
     .product-card:active {
@@ -391,7 +478,7 @@
       position: relative;
       width: 100%;
       aspect-ratio: 3 / 4;
-      background-color: #1a1a1c;
+      background-color: #1a1a1f;
       overflow: hidden;
       cursor: pointer;
     }
@@ -400,17 +487,39 @@
       width: 100%;
       height: 100%;
       object-fit: cover;
+      transition: transform 0.35s ease;
+    }
+
+    .product-card:hover .product-image {
+      transform: scale(1.025);
     }
 
     .product-size {
       position: absolute;
       top: 10px;
       left: 10px;
-      background: rgba(0, 0, 0, 0.65);
+      background: rgba(10, 10, 12, 0.74);
+      backdrop-filter: blur(8px);
+      border: 1px solid rgba(255, 255, 255, 0.12);
       color: #ffffff;
       font-size: 0.7rem;
       font-weight: 600;
       padding: 4px 8px;
+      border-radius: 7px;
+    }
+
+    .product-stock-tag {
+      position: absolute;
+      bottom: 8px;
+      left: 10px;
+      background: rgba(10, 10, 12, 0.72);
+      backdrop-filter: blur(8px);
+      border: 1px solid rgba(229, 193, 123, 0.25);
+      color: var(--gold-accent);
+      font-size: 0.64rem;
+      font-weight: 600;
+      letter-spacing: 0.03em;
+      padding: 3px 7px;
       border-radius: 6px;
     }
 
@@ -418,8 +527,9 @@
       position: absolute;
       top: 10px;
       right: 10px;
-      background: rgba(0, 0, 0, 0.65);
-      border: 1px solid rgba(255, 255, 255, 0.12);
+      background: rgba(10, 10, 12, 0.72);
+      backdrop-filter: blur(8px);
+      border: 1px solid rgba(255, 255, 255, 0.14);
       border-radius: 50%;
       width: 32px;
       height: 32px;
@@ -438,6 +548,8 @@
 
     .like-btn.liked {
       color: #ff453a;
+      background: rgba(255, 69, 58, 0.16);
+      border-color: rgba(255, 69, 58, 0.35);
     }
 
     .like-btn.pulse {
@@ -456,7 +568,7 @@
     .product-title {
       font-size: 0.85rem;
       font-weight: 500;
-      line-height: 1.3;
+      line-height: 1.32;
       cursor: pointer;
     }
 
@@ -469,15 +581,22 @@
 
     .post-link {
       color: var(--text-muted);
-      font-size: 0.75rem;
-      text-decoration: underline;
+      font-size: 0.74rem;
+      text-decoration: none;
+      border-bottom: 1px solid rgba(152, 152, 160, 0.35);
+      padding-bottom: 1px;
       cursor: pointer;
       display: inline-block;
-      transition: opacity 0.2s;
+      transition: color 0.2s, border-color 0.2s;
+    }
+
+    .post-link:hover {
+      color: var(--text-main);
+      border-color: rgba(255, 255, 255, 0.6);
     }
 
     .share-mini-btn {
-      background: rgba(255, 255, 255, 0.06);
+      background: rgba(255, 255, 255, 0.05);
       border: 1px solid var(--border-color);
       color: var(--text-muted);
       border-radius: 9px;
@@ -488,7 +607,12 @@
       justify-content: center;
       cursor: pointer;
       flex-shrink: 0;
-      transition: transform 0.14s ease, background-color 0.2s ease;
+      transition: transform 0.14s ease, background-color 0.2s ease, color 0.2s ease;
+    }
+
+    .share-mini-btn:hover {
+      color: var(--text-main);
+      background: rgba(255, 255, 255, 0.1);
     }
 
     .share-mini-btn:active {
@@ -503,8 +627,9 @@
     }
 
     .product-price {
-      font-size: 0.95rem;
-      font-weight: 600;
+      font-size: 0.96rem;
+      font-weight: 700;
+      letter-spacing: 0.01em;
     }
 
     .action-btn {
@@ -515,6 +640,7 @@
       font-weight: 600;
       font-size: 0.75rem;
       text-transform: uppercase;
+      letter-spacing: 0.04em;
       cursor: pointer;
       background-color: rgba(255, 255, 255, 0.08);
       color: var(--text-main);
@@ -532,7 +658,8 @@
 
     .action-btn.in-cart {
       background-color: var(--accent-color);
-      color: #0b0b0c;
+      color: #09090b;
+      border-color: var(--accent-color);
     }
 
     .scroll-top-btn {
@@ -542,7 +669,7 @@
       width: 42px;
       height: 42px;
       border-radius: 50%;
-      background-color: #1f1f23;
+      background-color: #1f1f24;
       color: var(--text-main);
       border: 1px solid rgba(255, 255, 255, 0.18);
       font-size: 1rem;
@@ -565,7 +692,7 @@
     }
 
     .scroll-top-btn.shifted {
-      bottom: calc(86px + var(--safe-bottom));
+      bottom: calc(92px + var(--safe-bottom));
     }
 
     .cart-bar {
@@ -573,16 +700,18 @@
       bottom: calc(16px + var(--safe-bottom));
       left: 16px;
       right: 16px;
-      background-color: #1f1f23;
-      border: 1px solid rgba(255, 255, 255, 0.15);
-      border-radius: 16px;
-      padding: 14px 20px;
+      background: rgba(28, 28, 34, 0.94);
+      backdrop-filter: blur(16px);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: 17px;
+      padding: 13px 18px;
       display: none;
       justify-content: space-between;
       align-items: center;
+      gap: 12px;
       z-index: 100;
       cursor: pointer;
-      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.55);
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.65);
       transition: transform 0.16s ease;
     }
 
@@ -597,11 +726,18 @@
     .cart-info {
       display: flex;
       flex-direction: column;
+      gap: 2px;
     }
 
     .cart-count {
-      font-size: 0.75rem;
+      font-size: 0.72rem;
       color: var(--text-muted);
+    }
+
+    .cart-perk-hint {
+      font-size: 0.68rem;
+      color: var(--gold-accent);
+      font-weight: 500;
     }
 
     .cart-total {
@@ -611,12 +747,13 @@
 
     .cart-action-text {
       background-color: var(--accent-color);
-      color: #0b0b0c;
-      padding: 8px 16px;
-      border-radius: 10px;
+      color: #09090b;
+      padding: 9px 16px;
+      border-radius: 11px;
       font-size: 0.8rem;
       font-weight: 700;
       text-transform: uppercase;
+      flex-shrink: 0;
     }
 
     /* Плавные модалки и шторки */
@@ -624,6 +761,7 @@
       position: fixed;
       top: 0; left: 0; right: 0; bottom: 0;
       background-color: rgba(0, 0, 0, 0.82);
+      backdrop-filter: blur(4px);
       z-index: 200;
       display: flex;
       justify-content: center;
@@ -641,12 +779,13 @@
     }
 
     .modal-content {
-      background-color: #141416;
+      background: linear-gradient(180deg, #17171b 0%, #121215 100%);
+      border-top: 1px solid var(--border-strong);
       width: 100%;
-      max-height: 88vh;
+      max-height: 90vh;
       border-top-left-radius: 24px;
       border-top-right-radius: 24px;
-      padding: 24px 24px calc(24px + var(--safe-bottom));
+      padding: 22px 20px calc(24px + var(--safe-bottom));
       display: flex;
       flex-direction: column;
       overflow-y: auto;
@@ -673,13 +812,18 @@
     }
 
     .modal-close {
-      background: none;
-      border: none;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid var(--border-color);
+      border-radius: 50%;
+      width: 32px;
+      height: 32px;
       color: var(--text-muted);
-      font-size: 1.5rem;
+      font-size: 1.3rem;
       cursor: pointer;
       line-height: 1;
-      padding: 2px 6px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
       flex-shrink: 0;
     }
 
@@ -687,9 +831,10 @@
     .quick-view-image-wrap {
       position: relative;
       width: 100%;
-      max-height: 52vh;
+      max-height: 46vh;
       aspect-ratio: 3 / 4;
-      background-color: #1a1a1c;
+      background-color: #1a1a1f;
+      border: 1px solid var(--border-color);
       border-radius: 16px;
       overflow: hidden;
       margin-bottom: 14px;
@@ -706,7 +851,7 @@
       justify-content: space-between;
       align-items: center;
       gap: 12px;
-      margin-bottom: 14px;
+      margin-bottom: 10px;
     }
 
     .quick-view-size-label {
@@ -716,20 +861,31 @@
     }
 
     .quick-view-price {
-      font-size: 1.05rem;
+      font-size: 1.08rem;
       font-weight: 700;
       white-space: nowrap;
+    }
+
+    .quick-view-reassurance {
+      font-size: 0.74rem;
+      color: var(--text-muted);
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid var(--border-color);
+      border-radius: 11px;
+      padding: 9px 12px;
+      margin-bottom: 12px;
+      line-height: 1.4;
     }
 
     .quick-view-actions {
       display: flex;
       flex-direction: column;
-      gap: 10px;
+      gap: 9px;
     }
 
     .quick-view-primary-btn {
       padding: 13px 16px;
-      font-size: 0.85rem;
+      font-size: 0.84rem;
       font-weight: 700;
     }
 
@@ -741,7 +897,7 @@
 
     .secondary-sheet-btn {
       padding: 11px 12px;
-      background-color: #1a1a1c;
+      background-color: var(--elevated-bg);
       color: var(--text-main);
       border: 1px solid var(--border-color);
       border-radius: 12px;
@@ -760,20 +916,104 @@
       transform: scale(0.97);
     }
 
+    /* Похожие вещи внутри шторки */
+    .similar-section {
+      margin-top: 16px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border-color);
+      display: none;
+    }
+
+    .similar-section.visible {
+      display: block;
+    }
+
+    .similar-title {
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin-bottom: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+
+    .similar-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .similar-card {
+      background: var(--elevated-bg);
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      overflow: hidden;
+      cursor: pointer;
+      transition: border-color 0.2s ease, transform 0.14s ease;
+    }
+
+    .similar-card:active {
+      transform: scale(0.97);
+    }
+
+    .similar-card img {
+      width: 100%;
+      aspect-ratio: 3 / 4;
+      object-fit: cover;
+      display: block;
+    }
+
+    .similar-card-body {
+      padding: 7px;
+    }
+
+    .similar-card-name {
+      font-size: 0.7rem;
+      font-weight: 500;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .similar-card-price {
+      font-size: 0.72rem;
+      font-weight: 700;
+      margin-top: 2px;
+      color: #e4e4e7;
+    }
+
+    /* Корзина и блок выгоды */
+    .cart-benefit-banner {
+      font-size: 0.76rem;
+      line-height: 1.4;
+      padding: 10px 12px;
+      border-radius: 12px;
+      margin-bottom: 12px;
+      background: rgba(229, 193, 123, 0.08);
+      border: 1px solid rgba(229, 193, 123, 0.24);
+      color: var(--gold-accent);
+    }
+
+    .cart-benefit-banner.unlocked {
+      background: rgba(52, 199, 89, 0.1);
+      border-color: rgba(52, 199, 89, 0.3);
+      color: #6ee787;
+    }
+
     .cart-items-list {
       overflow-y: auto;
       display: flex;
       flex-direction: column;
       gap: 10px;
       margin-bottom: 16px;
-      max-height: 30vh;
+      max-height: 28vh;
     }
 
     .cart-item-row {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      background-color: #1a1a1c;
+      background-color: var(--elevated-bg);
       padding: 10px 14px;
       border-radius: 12px;
       border: 1px solid var(--border-color);
@@ -792,7 +1032,7 @@
       display: flex;
       flex-direction: column;
       gap: 10px;
-      margin-bottom: 18px;
+      margin-bottom: 16px;
     }
 
     .order-label {
@@ -808,10 +1048,10 @@
 
     .delivery-btn {
       padding: 10px;
-      background-color: #1a1a1c;
+      background-color: var(--elevated-bg);
       color: var(--text-muted);
       border: 1px solid var(--border-color);
-      border-radius: 10px;
+      border-radius: 11px;
       font-size: 0.78rem;
       font-weight: 600;
       cursor: pointer;
@@ -826,14 +1066,14 @@
 
     .delivery-btn.active {
       background-color: var(--accent-color);
-      color: #0b0b0c;
+      color: #09090b;
       border-color: var(--accent-color);
     }
 
     .order-comment-input {
       width: 100%;
       padding: 11px 13px;
-      background-color: #1a1a1c;
+      background-color: var(--elevated-bg);
       color: var(--text-main);
       border: 1px solid var(--border-color);
       border-radius: 12px;
@@ -844,14 +1084,16 @@
     .checkout-btn {
       width: 100%;
       padding: 14px;
-      background-color: #34c759;
+      background-color: var(--success-color);
       color: #fff;
       border: none;
       border-radius: 14px;
       font-weight: 700;
-      font-size: 0.95rem;
+      font-size: 0.92rem;
       text-transform: uppercase;
+      letter-spacing: 0.04em;
       cursor: pointer;
+      box-shadow: 0 8px 22px rgba(52, 199, 89, 0.25);
       transition: transform 0.15s ease, filter 0.2s ease;
     }
 
@@ -875,6 +1117,11 @@
   <header>
     <h1>ОДЕЖДА У ШЕФА🥩</h1>
     <p>2HAND &amp; NEW CLOTHES</p>
+    <div class="trust-strip">
+      <span class="trust-pill">Встреча в Кишинёве</span>
+      <span class="trust-pill">Доставка по Молдове / ПМР</span>
+      <span class="trust-pill gold">Скидка от 2 вещей</span>
+    </div>
   </header>
 
   <div class="nav-tabs">
@@ -903,9 +1150,11 @@
     </form>
   </div>
 
+  <div id="categoryChipsWrap" class="category-chips-wrap" aria-label="Быстрые категории"></div>
+
   <div class="filters-section" id="filtersContainer">
     <div class="filter-group">
-      <select id="categoryFilter" class="filter-select" onchange="blurSearchInput(); filterProducts()">
+      <select id="categoryFilter" class="filter-select" onchange="blurSearchInput(); syncCategoryChipsUI(); filterProducts()">
         <option value="all">Все категории</option>
       </select>
     </div>
@@ -925,7 +1174,7 @@
   <div id="favReminderCard" class="fav-reminder-card">
     <div>
       <div id="favReminderTitle" class="fav-reminder-title">В избранном несколько вещей</div>
-      <div class="fav-reminder-sub">Можно перенести их в корзину одним нажатием или уточнить детали по списку.</div>
+      <div class="fav-reminder-sub">Перенесите их в корзину для скидки от 2 позиций или напишите менеджеру для уточнения замеров.</div>
     </div>
     <div class="fav-reminder-actions">
       <button type="button" class="fav-reminder-btn primary" onclick="moveFavoritesToCart()">Перенести всё в корзину</button>
@@ -941,6 +1190,7 @@
     <div class="cart-info">
       <span class="cart-count" id="cartCountText">0 товаров</span>
       <span class="cart-total" id="cartTotalPrice">0 ЛЕЙ</span>
+      <span class="cart-perk-hint" id="cartBarPerk">Добавьте ещё 1 вещь для скидки</span>
     </div>
     <div class="cart-action-text">Корзина</div>
   </div>
@@ -961,12 +1211,23 @@
         <div id="qvSizeLine" class="quick-view-size-label"></div>
         <div id="qvPrice" class="quick-view-price"></div>
       </div>
+      <div class="quick-view-reassurance">
+        Единственный экземпляр в наличии. Подскажем точные замеры и посадку по росту и весу в личке.
+      </div>
       <div class="quick-view-actions">
         <button id="qvCartBtn" class="action-btn quick-view-primary-btn" onclick="toggleQuickViewCart()">В корзину</button>
         <div class="quick-view-secondary-row">
           <button type="button" id="qvPostBtn" class="secondary-sheet-btn" onclick="openQuickViewPost()">Открыть пост ↗</button>
-          <button type="button" class="secondary-sheet-btn" onclick="shareQuickViewProduct()">Поделиться</button>
+          <button type="button" class="secondary-sheet-btn" onclick="shareQuickViewProduct()">
+            <span id="qvShareIcon"></span>
+            <span>Поделиться</span>
+          </button>
         </div>
+      </div>
+
+      <div id="similarSection" class="similar-section">
+        <div class="similar-title">Похожее из подборки</div>
+        <div id="similarGrid" class="similar-grid"></div>
       </div>
     </div>
   </div>
@@ -977,6 +1238,9 @@
       <div class="modal-header">
         <div class="modal-title">Ваш выбор</div>
         <button class="modal-close" onclick="closeCartModalDirect()">&times;</button>
+      </div>
+      <div id="cartBenefitBanner" class="cart-benefit-banner">
+        Скидка действует при покупке от 2 вещей — добавьте ещё одну позицию к заказу.
       </div>
       <div id="cartItemsList" class="cart-items-list"></div>
       <div class="order-options">
@@ -989,7 +1253,7 @@
           type="text"
           id="orderCommentInput"
           class="order-comment-input"
-          placeholder="Комментарий к заказу"
+          placeholder="Рост/вес для примерки или комментарий к заказу"
         />
       </div>
       <button class="checkout-btn" onclick="sendOrderToManager()">Оформить заказ</button>
@@ -1019,9 +1283,8 @@
     const SORT_MODES = ['shuffle', 'asc', 'desc'];
 
     const PAPER_PLANE_SVG = `
-      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-        <line x1="22" y1="2" x2="11" y2="13"></line>
-        <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+        <path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"></path>
       </svg>
     `;
 
@@ -1229,6 +1492,7 @@
     function resetAllFilters() {
       triggerHaptic('impact', 'light');
       resetFilters();
+      syncCategoryChipsUI();
       updateFilterControlsUI();
       filterProducts();
       trackCatalogEvent('reset_filters');
@@ -1794,6 +2058,41 @@
       }
     }
 
+    function renderSimilarProducts(currentProduct) {
+      const sectionEl = document.getElementById('similarSection');
+      const gridEl = document.getElementById('similarGrid');
+      if (!sectionEl || !gridEl) return;
+
+      const others = allProducts.filter(p => String(p.id) !== String(currentProduct.id));
+      if (others.length === 0) {
+        sectionEl.classList.remove('visible');
+        gridEl.innerHTML = '';
+        return;
+      }
+
+      const sameCat = others.filter(p => currentProduct.category && p.category === currentProduct.category);
+      const sameSize = others.filter(p => currentProduct.size && p.size === currentProduct.size && !sameCat.includes(p));
+      const fallback = others.filter(p => !sameCat.includes(p) && !sameSize.includes(p));
+
+      const candidates = [...sameCat, ...sameSize, ...fallback].slice(0, 3);
+      if (candidates.length === 0) {
+        sectionEl.classList.remove('visible');
+        return;
+      }
+
+      gridEl.innerHTML = candidates.map(item => `
+        <div class="similar-card" onclick="openQuickView('${escapeHtml(String(item.id))}')">
+          <img src="${escapeHtml(item.photo || '')}" alt="${escapeHtml(item.title || '')}" loading="lazy" onerror="this.src='https://via.placeholder.com/300x400?text=No+Photo'">
+          <div class="similar-card-body">
+            <div class="similar-card-name">${escapeHtml(item.title || '')}</div>
+            <div class="similar-card-price">${escapeHtml(item.price || '0')} ЛЕЙ</div>
+          </div>
+        </div>
+      `).join('');
+
+      sectionEl.classList.add('visible');
+    }
+
     /* Шторка быстрого просмотра */
     function openQuickView(id) {
       blurSearchInput();
@@ -1830,11 +2129,14 @@
         postBtn.disabled = !hasLink;
       }
 
+      renderSimilarProducts(product);
       syncQuickViewState();
 
       const modal = document.getElementById('quickViewModal');
       if (modal) {
         modal.classList.add('open');
+        const sheetContent = modal.querySelector('.modal-content');
+        if (sheetContent) sheetContent.scrollTop = 0;
         syncBodyModalLock();
         syncBackButton();
       }
@@ -1960,6 +2262,7 @@
           <div class="image-container">
             <img class="product-image" src="${safePhoto}" alt="${safeTitle}" loading="lazy" onerror="this.src='https://via.placeholder.com/300x400?text=No+Photo'">
             ${safeSize ? `<span class="product-size">${safeSize}</span>` : ''}
+            <span class="product-stock-tag">1 шт.</span>
             <button type="button" class="like-btn ${isLiked ? 'liked' : ''}" aria-label="В избранное">♥</button>
           </div>
           <div class="product-details">
@@ -2021,6 +2324,58 @@
       }
     });
 
+    function syncCategoryChipsUI() {
+      const currentCat = document.getElementById('categoryFilter')?.value || 'all';
+      const chipsWrap = document.getElementById('categoryChipsWrap');
+      if (!chipsWrap) return;
+
+      chipsWrap.querySelectorAll('.category-chip').forEach(chip => {
+        const val = chip.getAttribute('data-category');
+        chip.classList.toggle('active', val === currentCat);
+      });
+    }
+
+    function renderCategoryChips(categories) {
+      const chipsWrap = document.getElementById('categoryChipsWrap');
+      if (!chipsWrap) return;
+
+      chipsWrap.innerHTML = '';
+      if (!categories || categories.length === 0) return;
+
+      const allChip = document.createElement('button');
+      allChip.type = 'button';
+      allChip.className = 'category-chip';
+      allChip.setAttribute('data-category', 'all');
+      allChip.textContent = 'Все';
+      chipsWrap.appendChild(allChip);
+
+      categories.forEach(cat => {
+        const chip = document.createElement('button');
+        chip.type = 'button';
+        chip.className = 'category-chip';
+        chip.setAttribute('data-category', cat);
+        chip.textContent = cat;
+        chipsWrap.appendChild(chip);
+      });
+
+      syncCategoryChipsUI();
+    }
+
+    document.getElementById('categoryChipsWrap')?.addEventListener('click', (event) => {
+      const chip = event.target.closest('.category-chip');
+      if (!chip) return;
+      const catVal = chip.getAttribute('data-category') || 'all';
+      const catSelect = document.getElementById('categoryFilter');
+      if (!catSelect) return;
+
+      blurSearchInput();
+      triggerHaptic('selection');
+      catSelect.value = catSelect.value === catVal && catVal !== 'all' ? 'all' : catVal;
+      syncCategoryChipsUI();
+      filterProducts();
+      trackCatalogEvent('select_category_chip', { category: catSelect.value });
+    });
+
     function populateFilterOptions() {
       try {
         const categories = [...new Set(allProducts.map(p => p.category).filter(Boolean))];
@@ -2043,6 +2398,8 @@
           });
           catSelect.value = categories.includes(currentCat) ? currentCat : 'all';
         }
+
+        renderCategoryChips(categories);
 
         const sizeSelect = document.getElementById('sizeFilter');
         if (sizeSelect) {
@@ -2149,6 +2506,25 @@
       syncCardStateInDOM(strId, 'cart');
     }
 
+    function syncCartBenefitUI(count) {
+      const barPerk = document.getElementById('cartBarPerk');
+      const banner = document.getElementById('cartBenefitBanner');
+
+      if (count >= 2) {
+        if (barPerk) barPerk.innerText = 'Условие скидки на сет выполнено';
+        if (banner) {
+          banner.classList.add('unlocked');
+          banner.innerText = `В корзине ${count} вещи — действует скидка на заказ от 2 позиций.`;
+        }
+      } else {
+        if (barPerk) barPerk.innerText = 'Добавьте ещё 1 вещь для скидки';
+        if (banner) {
+          banner.classList.remove('unlocked');
+          banner.innerText = 'Скидка действует при покупке от 2 вещей — добавьте ещё одну позицию к заказу.';
+        }
+      }
+    }
+
     function updateCartUI() {
       const cartBar = document.getElementById('cartBar');
       const countText = document.getElementById('cartCountText');
@@ -2170,6 +2546,7 @@
 
       if (countText) countText.innerText = `${cart.length} товаров`;
       if (totalPriceEl) totalPriceEl.innerText = `${totalSum} ЛЕЙ`;
+      syncCartBenefitUI(cart.length);
       cartBar.classList.add('visible');
       updateScrollTopBtn();
     }
@@ -2203,6 +2580,7 @@
       }
 
       applyDeliveryMethodUI();
+      syncCartBenefitUI(cart.length);
 
       const listEl = document.getElementById('cartItemsList');
       if (!listEl) return;
@@ -2218,7 +2596,7 @@
         row.innerHTML = `
           <div>
             <div style="font-size:0.85rem; font-weight:500;">${escapeHtml(product.title)} (${escapeHtml(product.size)})</div>
-            <div style="font-size:0.8rem; color:#8e8e93;">${escapeHtml(product.price)} ЛЕЙ</div>
+            <div style="font-size:0.8rem; color:#9898a0;">${escapeHtml(product.price)} ЛЕЙ</div>
           </div>
           <button type="button" class="remove-item" onclick="removeFromCart('${escapeHtml(String(id))}')">Удалить</button>
         `;
@@ -2350,16 +2728,20 @@
       document.getElementById('tabFavorites').classList.toggle('active', tab === 'favorites');
 
       const searchBar = document.getElementById('searchBarContainer');
+      const chipsWrap = document.getElementById('categoryChipsWrap');
       const filters = document.getElementById('filtersContainer');
 
       if (tab === 'favorites') {
         if (searchBar) searchBar.style.display = 'none';
+        if (chipsWrap) chipsWrap.style.display = 'none';
         if (filters) filters.style.display = 'none';
       } else {
         if (searchBar) searchBar.style.display = 'block';
+        if (chipsWrap) chipsWrap.style.display = 'flex';
         if (filters) filters.style.display = 'grid';
       }
 
+      syncCategoryChipsUI();
       updateFilterControlsUI();
       updateFavoritesReminderUI();
       filterProducts();
@@ -2431,6 +2813,9 @@
     }
 
     // Старт
+    const qvShareIconEl = document.getElementById('qvShareIcon');
+    if (qvShareIconEl) qvShareIconEl.innerHTML = PAPER_PLANE_SVG;
+
     loadStorageData();
     const initialCached = loadCatalogCache();
     if (initialCached) {
