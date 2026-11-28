@@ -145,6 +145,44 @@
       display: flex;
     }
 
+    /* Быстрые чипсы категорий */
+    .category-chips-wrap {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+      margin-bottom: 12px;
+      scrollbar-width: none;
+      -ms-overflow-style: none;
+    }
+
+    .category-chips-wrap::-webkit-scrollbar {
+      display: none;
+    }
+
+    .category-chip {
+      flex-shrink: 0;
+      padding: 7px 13px;
+      border-radius: 999px;
+      background-color: var(--card-bg);
+      border: 1px solid var(--border-color);
+      color: var(--text-muted);
+      font-size: 0.76rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease, transform 0.14s ease;
+    }
+
+    .category-chip:active {
+      transform: scale(0.95);
+    }
+
+    .category-chip.active {
+      background-color: var(--accent-color);
+      color: var(--bg-color);
+      border-color: var(--accent-color);
+    }
+
     .filters-section {
       display: grid;
       grid-template-columns: 1fr 1fr auto;
@@ -903,9 +941,11 @@
     </form>
   </div>
 
+  <div id="categoryChipsWrap" class="category-chips-wrap" aria-label="Быстрые категории"></div>
+
   <div class="filters-section" id="filtersContainer">
     <div class="filter-group">
-      <select id="categoryFilter" class="filter-select" onchange="blurSearchInput(); filterProducts()">
+      <select id="categoryFilter" class="filter-select" onchange="blurSearchInput(); syncCategoryChipsUI(); filterProducts()">
         <option value="all">Все категории</option>
       </select>
     </div>
@@ -1229,6 +1269,7 @@
     function resetAllFilters() {
       triggerHaptic('impact', 'light');
       resetFilters();
+      syncCategoryChipsUI();
       updateFilterControlsUI();
       filterProducts();
       trackCatalogEvent('reset_filters');
@@ -1648,15 +1689,15 @@
     }
 
     function getFilteredList() {
-      if (currentTab === 'favorites') {
-        return getActiveFavoriteProducts();
-      }
-
       const searchQuery = document.getElementById('searchInput') ? document.getElementById('searchInput').value.toLowerCase().trim() : '';
       const selectedCategory = document.getElementById('categoryFilter') ? document.getElementById('categoryFilter').value : 'all';
       const selectedSize = document.getElementById('sizeFilter') ? document.getElementById('sizeFilter').value : 'all';
 
       let list = [...allProducts];
+
+      if (currentTab === 'favorites') {
+        list = list.filter(p => favorites.includes(String(p.id)));
+      }
 
       if (searchQuery) {
         list = list.filter(p => (p.title && p.title.toLowerCase().includes(searchQuery)) || (p.category && p.category.toLowerCase().includes(searchQuery)));
@@ -1679,29 +1720,15 @@
     function updateFilteredCatalogCount() {
       const catalogCountEl = document.getElementById('catalogCount');
       if (!catalogCountEl) return;
-
-      const searchQuery = document.getElementById('searchInput') ? document.getElementById('searchInput').value.toLowerCase().trim() : '';
-      const selectedCategory = document.getElementById('categoryFilter') ? document.getElementById('categoryFilter').value : 'all';
-      const selectedSize = document.getElementById('sizeFilter') ? document.getElementById('sizeFilter').value : 'all';
-
-      let list = [...allProducts];
-      if (searchQuery) {
-        list = list.filter(p => (p.title && p.title.toLowerCase().includes(searchQuery)) || (p.category && p.category.toLowerCase().includes(searchQuery)));
-      }
-      if (selectedCategory !== 'all') {
-        list = list.filter(p => p.category === selectedCategory);
-      }
-      if (selectedSize !== 'all') {
-        list = list.filter(p => getParsedSizes(p.size).includes(selectedSize.toUpperCase()));
-      }
-
-      catalogCountEl.innerText = list.length;
+      catalogCountEl.innerText = getFilteredList().length;
     }
 
     function updateCounters() {
       const favCountEl = document.getElementById('favCount');
-      if (favCountEl) favCountEl.innerText = getActiveFavoriteProducts().length;
-      updateFilteredCatalogCount();
+      if (favCountEl) favCountEl.innerText = favorites.length;
+      if (currentTab === 'catalog') {
+        updateFilteredCatalogCount();
+      }
     }
 
     function syncCardStateInDOM(id, animate = false) {
@@ -2021,6 +2048,58 @@
       }
     });
 
+    function syncCategoryChipsUI() {
+      const currentCat = document.getElementById('categoryFilter')?.value || 'all';
+      const chipsWrap = document.getElementById('categoryChipsWrap');
+      if (!chipsWrap) return;
+
+      chipsWrap.querySelectorAll('.category-chip').forEach(chip => {
+        const val = chip.getAttribute('data-category');
+        chip.classList.toggle('active', val === currentCat);
+      });
+    }
+
+    function renderCategoryChips(categories) {
+      const chipsWrap = document.getElementById('categoryChipsWrap');
+      if (!chipsWrap) return;
+
+      chipsWrap.innerHTML = '';
+      if (!categories || categories.length === 0) return;
+
+      const allChip = document.createElement('button');
+      allChip.type = 'button';
+      allChip.className = 'category-chip';
+      allChip.setAttribute('data-category', 'all');
+      allChip.textContent = 'Все';
+      chipsWrap.appendChild(allChip);
+
+      categories.forEach(cat => {
+        const chip = document.createElement('button');
+        chip.type = 'button';
+        chip.className = 'category-chip';
+        chip.setAttribute('data-category', cat);
+        chip.textContent = cat;
+        chipsWrap.appendChild(chip);
+      });
+
+      syncCategoryChipsUI();
+    }
+
+    document.getElementById('categoryChipsWrap')?.addEventListener('click', (event) => {
+      const chip = event.target.closest('.category-chip');
+      if (!chip) return;
+      const catVal = chip.getAttribute('data-category') || 'all';
+      const catSelect = document.getElementById('categoryFilter');
+      if (!catSelect) return;
+
+      blurSearchInput();
+      triggerHaptic('selection');
+      catSelect.value = catSelect.value === catVal && catVal !== 'all' ? 'all' : catVal;
+      syncCategoryChipsUI();
+      filterProducts();
+      trackCatalogEvent('select_category_chip', { category: catSelect.value });
+    });
+
     function populateFilterOptions() {
       try {
         const categories = [...new Set(allProducts.map(p => p.category).filter(Boolean))];
@@ -2043,6 +2122,8 @@
           });
           catSelect.value = categories.includes(currentCat) ? currentCat : 'all';
         }
+
+        renderCategoryChips(categories);
 
         const sizeSelect = document.getElementById('sizeFilter');
         if (sizeSelect) {
@@ -2350,16 +2431,20 @@
       document.getElementById('tabFavorites').classList.toggle('active', tab === 'favorites');
 
       const searchBar = document.getElementById('searchBarContainer');
+      const chipsWrap = document.getElementById('categoryChipsWrap');
       const filters = document.getElementById('filtersContainer');
 
       if (tab === 'favorites') {
         if (searchBar) searchBar.style.display = 'none';
+        if (chipsWrap) chipsWrap.style.display = 'none';
         if (filters) filters.style.display = 'none';
       } else {
         if (searchBar) searchBar.style.display = 'block';
+        if (chipsWrap) chipsWrap.style.display = 'flex';
         if (filters) filters.style.display = 'grid';
       }
 
+      syncCategoryChipsUI();
       updateFilterControlsUI();
       updateFavoritesReminderUI();
       filterProducts();
