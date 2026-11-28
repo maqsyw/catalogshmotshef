@@ -7,11 +7,17 @@
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <style>
     :root {
-      --bg-color: #0b0b0c;
-      --card-bg: #141416;
-      --accent-color: #f3f3f3;
+      --bg-color: #0b0b0d;
+      --card-bg: #141417;
+      --elevated-bg: #1b1b20;
+      --accent-color: #dfc088;
+      --accent-hover: #ebd09e;
+      --accent-text: #12100c;
+      --accent-title: #edd5a6;
+      --accent-soft: rgba(223, 192, 136, 0.12);
+      --accent-border: rgba(223, 192, 136, 0.34);
       --text-main: #ffffff;
-      --text-muted: #8e8e93;
+      --text-muted: #94949c;
       --border-color: rgba(255, 255, 255, 0.08);
       --safe-bottom: env(safe-area-inset-bottom, 0px);
       --safe-top: env(safe-area-inset-top, 0px);
@@ -27,6 +33,7 @@
 
     body {
       background-color: var(--bg-color);
+      background-image: radial-gradient(circle at 50% -8%, rgba(223, 192, 136, 0.09), transparent 52%);
       color: var(--text-main);
       padding: calc(16px + var(--safe-top)) 16px calc(108px + var(--safe-bottom));
     }
@@ -36,24 +43,29 @@
     }
 
     header {
-      margin-bottom: 20px;
+      margin-bottom: 18px;
       text-align: center;
-      padding-top: 8px;
+      padding: 14px 12px;
+      border-radius: 16px;
+      background: linear-gradient(180deg, rgba(223, 192, 136, 0.06) 0%, rgba(255, 255, 255, 0.015) 100%);
+      border: 1px solid rgba(223, 192, 136, 0.18);
     }
 
     header h1 {
       font-size: 1.25rem;
-      font-weight: 600;
-      letter-spacing: 0.15em;
+      font-weight: 700;
+      letter-spacing: 0.16em;
       text-transform: uppercase;
+      color: var(--text-main);
     }
 
     header p {
-      font-size: 0.75rem;
-      color: var(--text-muted);
+      font-size: 0.72rem;
+      color: var(--accent-color);
       margin-top: 6px;
-      letter-spacing: 0.05em;
+      letter-spacing: 0.12em;
       text-transform: uppercase;
+      font-weight: 600;
     }
 
     .toast-banner {
@@ -61,11 +73,11 @@
       top: calc(16px + var(--safe-top));
       left: 16px;
       right: 16px;
-      background-color: #1f1f23;
+      background-color: #1e1d1a;
       color: #ffffff;
       padding: 14px 16px;
       border-radius: 14px;
-      border: 1px solid rgba(255, 255, 255, 0.2);
+      border: 1px solid var(--accent-border);
       font-size: 0.82rem;
       font-weight: 500;
       line-height: 1.45;
@@ -73,7 +85,7 @@
       text-align: center;
       z-index: 999;
       display: none;
-      box-shadow: 0 8px 24px rgba(0,0,0,0.6);
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.65);
     }
 
     .nav-tabs {
@@ -102,8 +114,9 @@
 
     .tab-btn.active {
       background-color: var(--accent-color);
-      color: var(--bg-color);
+      color: var(--accent-text);
       border-color: var(--accent-color);
+      box-shadow: 0 4px 14px rgba(223, 192, 136, 0.22);
     }
 
     .search-bar {
@@ -120,6 +133,12 @@
       border-radius: 12px;
       font-size: 0.85rem;
       outline: none;
+      transition: border-color 0.2s ease, background-color 0.2s ease;
+    }
+
+    .search-input:focus {
+      border-color: var(--accent-border);
+      background-color: var(--elevated-bg);
     }
 
     .clear-search-btn {
@@ -182,8 +201,9 @@
     }
 
     .sort-price-btn.sorted {
-      background-color: rgba(255, 255, 255, 0.14);
-      border-color: rgba(255, 255, 255, 0.28);
+      background-color: var(--accent-soft);
+      color: var(--accent-color);
+      border-color: var(--accent-border);
     }
 
     .reset-filters-bar {
@@ -200,7 +220,7 @@
 
     .active-filters-label {
       font-size: 0.75rem;
-      color: var(--text-muted);
+      color: var(--accent-color);
     }
 
     .reset-filters-btn {
@@ -217,7 +237,7 @@
 
     .reset-filters-btn.primary {
       background-color: var(--accent-color);
-      color: var(--bg-color);
+      color: var(--accent-text);
       border-color: var(--accent-color);
       padding: 10px 18px;
       font-size: 0.8rem;
@@ -229,8 +249,8 @@
       display: none;
       flex-direction: column;
       gap: 10px;
-      background-color: #16161a;
-      border: 1px solid rgba(255, 255, 255, 0.14);
+      background: linear-gradient(145deg, #181715 0%, #141417 100%);
+      border: 1px solid var(--accent-border);
       border-radius: 16px;
       padding: 14px;
       margin-bottom: 14px;
@@ -243,6 +263,7 @@
     .fav-reminder-title {
       font-size: 0.85rem;
       font-weight: 600;
+      color: var(--accent-title);
       line-height: 1.35;
     }
 
@@ -266,7 +287,7 @@
       font-weight: 700;
       cursor: pointer;
       border: 1px solid var(--border-color);
-      background-color: #1f1f24;
+      background-color: var(--elevated-bg);
       color: var(--text-main);
       text-align: center;
       transition: transform 0.14s ease, background-color 0.2s ease;
@@ -278,7 +299,7 @@
 
     .fav-reminder-btn.primary {
       background-color: var(--accent-color);
-      color: var(--bg-color);
+      color: var(--accent-text);
       border-color: var(--accent-color);
     }
 
@@ -307,7 +328,7 @@
     .skeleton-box {
       position: relative;
       overflow: hidden;
-      background-color: #1b1b1f;
+      background-color: #1b1b20;
     }
 
     .skeleton-box::after {
@@ -320,7 +341,7 @@
       background: linear-gradient(
         90deg,
         transparent,
-        rgba(255, 255, 255, 0.06),
+        rgba(223, 192, 136, 0.08),
         transparent
       );
       animation: shimmer 1.35s infinite;
@@ -373,14 +394,19 @@
     }
 
     .product-card {
-      background-color: var(--card-bg);
+      background: linear-gradient(180deg, #16161a 0%, #121215 100%);
       border: 1px solid var(--border-color);
       border-radius: 16px;
       overflow: hidden;
       display: flex;
       flex-direction: column;
       position: relative;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.28);
       transition: border-color 0.2s ease, transform 0.16s ease;
+    }
+
+    .product-card:hover {
+      border-color: var(--accent-border);
     }
 
     .product-card:active {
@@ -391,7 +417,7 @@
       position: relative;
       width: 100%;
       aspect-ratio: 3 / 4;
-      background-color: #1a1a1c;
+      background-color: #1a1a1f;
       overflow: hidden;
       cursor: pointer;
     }
@@ -406,10 +432,11 @@
       position: absolute;
       top: 10px;
       left: 10px;
-      background: rgba(0, 0, 0, 0.65);
-      color: #ffffff;
+      background: rgba(14, 13, 11, 0.78);
+      border: 1px solid rgba(223, 192, 136, 0.28);
+      color: var(--accent-title);
       font-size: 0.7rem;
-      font-weight: 600;
+      font-weight: 700;
       padding: 4px 8px;
       border-radius: 6px;
     }
@@ -418,8 +445,8 @@
       position: absolute;
       top: 10px;
       right: 10px;
-      background: rgba(0, 0, 0, 0.65);
-      border: 1px solid rgba(255, 255, 255, 0.12);
+      background: rgba(14, 13, 11, 0.72);
+      border: 1px solid rgba(255, 255, 255, 0.14);
       border-radius: 50%;
       width: 32px;
       height: 32px;
@@ -454,10 +481,12 @@
     }
 
     .product-title {
-      font-size: 0.85rem;
-      font-weight: 500;
-      line-height: 1.3;
+      font-size: 0.87rem;
+      font-weight: 600;
+      color: var(--accent-title);
+      line-height: 1.32;
       cursor: pointer;
+      letter-spacing: 0.01em;
     }
 
     .product-links {
@@ -469,11 +498,15 @@
 
     .post-link {
       color: var(--text-muted);
-      font-size: 0.75rem;
+      font-size: 0.74rem;
       text-decoration: underline;
       cursor: pointer;
       display: inline-block;
-      transition: opacity 0.2s;
+      transition: color 0.2s, opacity 0.2s;
+    }
+
+    .post-link:hover {
+      color: var(--accent-color);
     }
 
     .share-mini-btn {
@@ -488,7 +521,12 @@
       justify-content: center;
       cursor: pointer;
       flex-shrink: 0;
-      transition: transform 0.14s ease, background-color 0.2s ease;
+      transition: transform 0.14s ease, background-color 0.2s ease, color 0.2s ease;
+    }
+
+    .share-mini-btn:hover {
+      color: var(--accent-color);
+      border-color: var(--accent-border);
     }
 
     .share-mini-btn:active {
@@ -503,8 +541,9 @@
     }
 
     .product-price {
-      font-size: 0.95rem;
-      font-weight: 600;
+      font-size: 0.96rem;
+      font-weight: 700;
+      color: var(--text-main);
     }
 
     .action-btn {
@@ -515,11 +554,12 @@
       font-weight: 600;
       font-size: 0.75rem;
       text-transform: uppercase;
+      letter-spacing: 0.03em;
       cursor: pointer;
-      background-color: rgba(255, 255, 255, 0.08);
+      background-color: rgba(255, 255, 255, 0.07);
       color: var(--text-main);
       border: 1px solid var(--border-color);
-      transition: background-color 0.2s ease, color 0.2s ease, transform 0.16s cubic-bezier(0.34, 1.56, 0.64, 1);
+      transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease, transform 0.16s cubic-bezier(0.34, 1.56, 0.64, 1);
     }
 
     .action-btn:active {
@@ -532,7 +572,9 @@
 
     .action-btn.in-cart {
       background-color: var(--accent-color);
-      color: #0b0b0c;
+      color: var(--accent-text);
+      border-color: var(--accent-color);
+      font-weight: 700;
     }
 
     .scroll-top-btn {
@@ -542,9 +584,9 @@
       width: 42px;
       height: 42px;
       border-radius: 50%;
-      background-color: #1f1f23;
-      color: var(--text-main);
-      border: 1px solid rgba(255, 255, 255, 0.18);
+      background-color: #1d1c19;
+      color: var(--accent-color);
+      border: 1px solid var(--accent-border);
       font-size: 1rem;
       font-weight: 700;
       display: none;
@@ -552,7 +594,7 @@
       justify-content: center;
       cursor: pointer;
       z-index: 95;
-      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.5);
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.55);
       transition: bottom 0.22s ease, transform 0.16s ease;
     }
 
@@ -573,8 +615,8 @@
       bottom: calc(16px + var(--safe-bottom));
       left: 16px;
       right: 16px;
-      background-color: #1f1f23;
-      border: 1px solid rgba(255, 255, 255, 0.15);
+      background-color: #1b1a17;
+      border: 1px solid var(--accent-border);
       border-radius: 16px;
       padding: 14px 20px;
       display: none;
@@ -582,7 +624,7 @@
       align-items: center;
       z-index: 100;
       cursor: pointer;
-      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.55);
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.65);
       transition: transform 0.16s ease;
     }
 
@@ -607,11 +649,12 @@
     .cart-total {
       font-size: 1rem;
       font-weight: 700;
+      color: var(--accent-title);
     }
 
     .cart-action-text {
       background-color: var(--accent-color);
-      color: #0b0b0c;
+      color: var(--accent-text);
       padding: 8px 16px;
       border-radius: 10px;
       font-size: 0.8rem;
@@ -641,7 +684,8 @@
     }
 
     .modal-content {
-      background-color: #141416;
+      background-color: #141417;
+      border-top: 1px solid var(--accent-border);
       width: 100%;
       max-height: 88vh;
       border-top-left-radius: 24px;
@@ -667,8 +711,9 @@
     }
 
     .modal-title {
-      font-size: 1.05rem;
+      font-size: 1.08rem;
       font-weight: 600;
+      color: var(--accent-title);
       line-height: 1.3;
     }
 
@@ -689,7 +734,8 @@
       width: 100%;
       max-height: 52vh;
       aspect-ratio: 3 / 4;
-      background-color: #1a1a1c;
+      background-color: #1a1a1f;
+      border: 1px solid var(--border-color);
       border-radius: 16px;
       overflow: hidden;
       margin-bottom: 14px;
@@ -716,8 +762,9 @@
     }
 
     .quick-view-price {
-      font-size: 1.05rem;
+      font-size: 1.08rem;
       font-weight: 700;
+      color: var(--accent-color);
       white-space: nowrap;
     }
 
@@ -741,7 +788,7 @@
 
     .secondary-sheet-btn {
       padding: 11px 12px;
-      background-color: #1a1a1c;
+      background-color: var(--elevated-bg);
       color: var(--text-main);
       border: 1px solid var(--border-color);
       border-radius: 12px;
@@ -753,7 +800,7 @@
       align-items: center;
       justify-content: center;
       gap: 6px;
-      transition: transform 0.14s ease, background-color 0.2s ease;
+      transition: transform 0.14s ease, background-color 0.2s ease, border-color 0.2s ease;
     }
 
     .secondary-sheet-btn:active {
@@ -773,7 +820,7 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
-      background-color: #1a1a1c;
+      background-color: var(--elevated-bg);
       padding: 10px 14px;
       border-radius: 12px;
       border: 1px solid var(--border-color);
@@ -808,7 +855,7 @@
 
     .delivery-btn {
       padding: 10px;
-      background-color: #1a1a1c;
+      background-color: var(--elevated-bg);
       color: var(--text-muted);
       border: 1px solid var(--border-color);
       border-radius: 10px;
@@ -826,19 +873,23 @@
 
     .delivery-btn.active {
       background-color: var(--accent-color);
-      color: #0b0b0c;
+      color: var(--accent-text);
       border-color: var(--accent-color);
     }
 
     .order-comment-input {
       width: 100%;
       padding: 11px 13px;
-      background-color: #1a1a1c;
+      background-color: var(--elevated-bg);
       color: var(--text-main);
       border: 1px solid var(--border-color);
       border-radius: 12px;
       font-size: 0.83rem;
       outline: none;
+    }
+
+    .order-comment-input:focus {
+      border-color: var(--accent-border);
     }
 
     .checkout-btn {
@@ -2217,8 +2268,8 @@
         row.setAttribute('data-cart-id', String(id));
         row.innerHTML = `
           <div>
-            <div style="font-size:0.85rem; font-weight:500;">${escapeHtml(product.title)} (${escapeHtml(product.size)})</div>
-            <div style="font-size:0.8rem; color:#8e8e93;">${escapeHtml(product.price)} ЛЕЙ</div>
+            <div style="font-size:0.85rem; font-weight:600; color:var(--accent-title);">${escapeHtml(product.title)} (${escapeHtml(product.size)})</div>
+            <div style="font-size:0.8rem; color:var(--text-muted);">${escapeHtml(product.price)} ЛЕЙ</div>
           </div>
           <button type="button" class="remove-item" onclick="removeFromCart('${escapeHtml(String(id))}')">Удалить</button>
         `;
