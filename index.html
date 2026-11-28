@@ -13,6 +13,7 @@
       --text-main: #ffffff;
       --text-muted: #8e8e93;
       --border-color: rgba(255, 255, 255, 0.08);
+      --danger-color: #ff453a;
       --safe-bottom: env(safe-area-inset-bottom, 0px);
       --safe-top: env(safe-area-inset-top, 0px);
     }
@@ -73,7 +74,7 @@
       text-align: center;
       z-index: 999;
       display: none;
-      box-shadow: 0 8px 24px rgba(0,0,0,0.6);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.6);
     }
 
     .nav-tabs {
@@ -145,7 +146,6 @@
       display: flex;
     }
 
-    /* Быстрые чипсы категорий */
     .category-chips-wrap {
       display: flex;
       gap: 8px;
@@ -262,7 +262,6 @@
       margin-top: 14px;
     }
 
-    /* Умное напоминание во вкладке «Избранное» */
     .fav-reminder-card {
       display: none;
       flex-direction: column;
@@ -332,7 +331,6 @@
       }
     }
 
-    /* Скелетоны карточек */
     .skeleton-card {
       background-color: var(--card-bg);
       border: 1px solid var(--border-color);
@@ -475,7 +473,7 @@
     }
 
     .like-btn.liked {
-      color: #ff453a;
+      color: var(--danger-color);
     }
 
     .like-btn.pulse {
@@ -543,11 +541,12 @@
     .product-price {
       font-size: 0.95rem;
       font-weight: 600;
+      font-variant-numeric: tabular-nums;
     }
 
     .action-btn {
       width: 100%;
-      padding: 9px;
+      padding: 10px 9px;
       border: none;
       border-radius: 10px;
       font-weight: 600;
@@ -645,6 +644,7 @@
     .cart-total {
       font-size: 1rem;
       font-weight: 700;
+      font-variant-numeric: tabular-nums;
     }
 
     .cart-action-text {
@@ -657,10 +657,12 @@
       text-transform: uppercase;
     }
 
-    /* Плавные модалки и шторки */
     .modal-overlay {
       position: fixed;
-      top: 0; left: 0; right: 0; bottom: 0;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
       background-color: rgba(0, 0, 0, 0.82);
       z-index: 200;
       display: flex;
@@ -688,6 +690,7 @@
       display: flex;
       flex-direction: column;
       overflow-y: auto;
+      overscroll-behavior: contain;
       transform: translateY(100%);
       transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
     }
@@ -717,15 +720,14 @@
       font-size: 1.5rem;
       cursor: pointer;
       line-height: 1;
-      padding: 2px 6px;
+      padding: 4px 8px;
       flex-shrink: 0;
     }
 
-    /* Шторка быстрого просмотра товара */
     .quick-view-image-wrap {
       position: relative;
       width: 100%;
-      max-height: 52vh;
+      max-height: 48vh;
       aspect-ratio: 3 / 4;
       background-color: #1a1a1c;
       border-radius: 16px;
@@ -757,18 +759,37 @@
       font-size: 1.05rem;
       font-weight: 700;
       white-space: nowrap;
+      font-variant-numeric: tabular-nums;
     }
 
     .quick-view-actions {
       display: flex;
       flex-direction: column;
-      gap: 10px;
+      gap: 8px;
     }
 
     .quick-view-primary-btn {
       padding: 13px 16px;
       font-size: 0.85rem;
       font-weight: 700;
+    }
+
+    .quick-view-ask-btn {
+      width: 100%;
+      padding: 12px 14px;
+      background-color: rgba(255, 255, 255, 0.06);
+      color: var(--text-main);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: 12px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      text-align: center;
+      transition: transform 0.14s ease, background-color 0.2s ease;
+    }
+
+    .quick-view-ask-btn:active {
+      transform: scale(0.98);
     }
 
     .quick-view-secondary-row {
@@ -811,19 +832,33 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
+      gap: 10px;
       background-color: #1a1a1c;
       padding: 10px 14px;
       border-radius: 12px;
       border: 1px solid var(--border-color);
     }
 
+    .cart-item-row.unavailable {
+      border-color: rgba(255, 69, 58, 0.45);
+      background-color: rgba(255, 69, 58, 0.08);
+    }
+
+    .cart-item-status {
+      font-size: 0.72rem;
+      color: var(--danger-color);
+      font-weight: 600;
+      margin-top: 3px;
+    }
+
     .remove-item {
       background: none;
       border: none;
-      color: #ff453a;
+      color: var(--danger-color);
       font-size: 0.8rem;
       cursor: pointer;
       font-weight: 600;
+      flex-shrink: 0;
     }
 
     .order-options {
@@ -895,6 +930,11 @@
 
     .checkout-btn:active {
       transform: scale(0.98);
+    }
+
+    .checkout-btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
     }
 
     .empty-state {
@@ -1003,6 +1043,7 @@
       </div>
       <div class="quick-view-actions">
         <button id="qvCartBtn" class="action-btn quick-view-primary-btn" onclick="toggleQuickViewCart()">В корзину</button>
+        <button type="button" class="quick-view-ask-btn" onclick="askManagerAboutQuickViewProduct()">Написать по этой вещи @shmotshefsms</button>
         <div class="quick-view-secondary-row">
           <button type="button" id="qvPostBtn" class="secondary-sheet-btn" onclick="openQuickViewPost()">Открыть пост ↗</button>
           <button type="button" class="secondary-sheet-btn" onclick="shareQuickViewProduct()">
@@ -1035,13 +1076,13 @@
           placeholder="Комментарий к заказу"
         />
       </div>
-      <button class="checkout-btn" onclick="sendOrderToManager()">Оформить заказ</button>
+      <button id="checkoutSubmitBtn" class="checkout-btn" onclick="sendOrderToManager()">Оформить заказ</button>
     </div>
   </div>
 
   <script>
-    // Поставь false, когда закончишь смотреть внешний вид скелетонов
     const PREVIEW_SKELETONS = false;
+    const MANAGER_USERNAME = 'shmotshefsms';
 
     const SIZE_ORDER_MAP = {
       'XXS': 1,
@@ -1058,6 +1099,8 @@
     };
 
     const CATALOG_CACHE_KEY = 'shmotshef_catalog_cache_v1';
+    const CART_META_KEY = 'shmotshef_cart_meta_v1';
+    const FAV_META_KEY = 'shmotshef_fav_meta_v1';
     const DELIVERY_PREF_KEY = 'shmotshef_delivery_method_v1';
     const SORT_MODES = ['shuffle', 'asc', 'desc'];
 
@@ -1068,11 +1111,15 @@
     `;
 
     let allProducts = [];
+    let productByIdMap = new Map();
     let isCatalogLoading = true;
     let isCatalogReady = false;
+    let catalogRequestSeq = 0;
 
     let cart = [];
     let favorites = [];
+    let cartSnapshots = {};
+    let favSnapshots = {};
     let currentTab = 'catalog';
     let openedPostId = null;
     let quickViewProductId = null;
@@ -1107,6 +1154,18 @@
       return '#';
     }
 
+    function getProductById(id) {
+      return productByIdMap.get(String(id)) || null;
+    }
+
+    function rebuildProductIndex() {
+      const nextMap = new Map();
+      allProducts.forEach(item => {
+        nextMap.set(String(item.id), item);
+      });
+      productByIdMap = nextMap;
+    }
+
     function pulseElement(el, className = 'pulse', duration = 220) {
       if (!el) return;
       el.classList.remove(className);
@@ -1117,13 +1176,56 @@
       }, duration);
     }
 
-    function getActiveFavoriteProducts() {
-      const validSet = new Set(allProducts.map(p => String(p.id)));
-      return favorites
-        .map(id => String(id))
-        .filter(id => validSet.has(id))
-        .map(id => allProducts.find(p => String(p.id) === id))
-        .filter(Boolean);
+    function openTelegramTarget(url) {
+      try {
+        if (window.Telegram?.WebApp?.openTelegramLink) {
+          window.Telegram.WebApp.openTelegramLink(url);
+          return;
+        }
+      } catch (e) {}
+      window.open(url, '_blank', 'noopener,noreferrer');
+    }
+
+    function sendMessageToManager(fullText, compactText = '', copyToastText = 'Текст скопирован — вставьте в чат с менеджером 📋') {
+      const maxEncodedLength = 1600;
+      const primaryUrl = `https://t.me/${MANAGER_USERNAME}?text=` + encodeURIComponent(fullText);
+
+      if (encodeURIComponent(fullText).length <= maxEncodedLength) {
+        openTelegramTarget(primaryUrl);
+        return;
+      }
+
+      if (compactText) {
+        const compactUrl = `https://t.me/${MANAGER_USERNAME}?text=` + encodeURIComponent(compactText);
+        if (encodeURIComponent(compactText).length <= maxEncodedLength) {
+          if (navigator.clipboard?.writeText) {
+            navigator.clipboard.writeText(fullText).catch(() => {});
+          }
+          openTelegramTarget(compactUrl);
+          return;
+        }
+      }
+
+      if (navigator.clipboard?.writeText) {
+        navigator.clipboard.writeText(fullText).catch(() => {});
+      }
+      const shortNotice = `Заявка готова — полный текст скопирован в буфер обмена. Вставьте его в чат.`;
+      const fallbackUrl = `https://t.me/${MANAGER_USERNAME}?text=` + encodeURIComponent(shortNotice);
+      showToast(copyToastText);
+      openTelegramTarget(fallbackUrl);
+    }
+
+    function getFavoriteEntries() {
+      return favorites.map(id => {
+        const strId = String(id);
+        const live = getProductById(strId);
+        const snap = favSnapshots[strId] || cartSnapshots[strId] || null;
+        return {
+          id: strId,
+          product: live || snap,
+          isAvailable: Boolean(live)
+        };
+      }).filter(entry => Boolean(entry.product));
     }
 
     function updateFavoritesReminderUI() {
@@ -1131,60 +1233,83 @@
       const titleEl = document.getElementById('favReminderTitle');
       if (!card) return;
 
-      const favProducts = getActiveFavoriteProducts();
-      const shouldShow = currentTab === 'favorites' && favProducts.length >= 2 && cart.length === 0;
+      const favEntries = getFavoriteEntries();
+      const shouldShow = currentTab === 'favorites' && favEntries.length >= 2 && cart.length === 0;
       card.classList.toggle('visible', shouldShow);
 
       if (shouldShow && titleEl) {
-        titleEl.textContent = `В избранном ${favProducts.length} вещи — не потеряйте выбор`;
+        titleEl.textContent = `В избранном ${favEntries.length} вещи — не потеряйте выбор`;
       }
     }
 
     function moveFavoritesToCart() {
-      const favProducts = getActiveFavoriteProducts();
-      if (favProducts.length === 0) return;
+      const favEntries = getFavoriteEntries();
+      if (favEntries.length === 0) return;
 
       blurSearchInput();
       triggerHaptic('notification', 'success');
 
       const cartSet = new Set(cart.map(String));
-      favProducts.forEach(p => cartSet.add(String(p.id)));
+      favEntries.forEach(entry => {
+        cartSet.add(entry.id);
+        cartSnapshots[entry.id] = {
+          id: entry.id,
+          title: entry.product.title,
+          size: entry.product.size || '',
+          price: Number(entry.product.price) || 0,
+          post_link: entry.product.post_link || '#'
+        };
+      });
       cart = [...cartSet];
 
       saveCart();
       updateCartUI();
       updateFavoritesReminderUI();
 
-      favProducts.forEach(p => syncCardStateInDOM(p.id, 'cart'));
-      trackCatalogEvent('move_favorites_to_cart', { count: favProducts.length });
+      favEntries.forEach(entry => syncCardStateInDOM(entry.id, 'cart'));
+      trackCatalogEvent('move_favorites_to_cart', { count: favEntries.length });
       openCartModal();
     }
 
     function askManagerAboutFavorites() {
-      const favProducts = getActiveFavoriteProducts();
-      if (favProducts.length === 0) return;
+      const favEntries = getFavoriteEntries();
+      if (favEntries.length === 0) return;
 
       blurSearchInput();
       triggerHaptic('impact', 'light');
-      trackCatalogEvent('ask_about_favorites', { count: favProducts.length });
+      trackCatalogEvent('ask_about_favorites', { count: favEntries.length });
 
       let text = "👋 Привет! Подскажи, пожалуйста, по вещам из моего избранного:\n\n";
-      favProducts.forEach((p, idx) => {
-        text += `${idx + 1}. ${p.title} (${p.size || 'размер уточнить'}) — ${p.price || '0'} ЛЕЙ\n`;
+      favEntries.forEach((entry, idx) => {
+        const p = entry.product;
+        const statusMark = entry.isAvailable ? '' : ' [уточнить наличие]';
+        text += `${idx + 1}. ${p.title}${p.size ? ` (${p.size})` : ''} — ${p.price || '0'} ЛЕЙ${statusMark}\n`;
         if (p.post_link && p.post_link !== '#') {
           text += `🔗 ${p.post_link}\n`;
         }
         text += `\n`;
       });
 
-      const managerUsername = "shmotshefsms";
-      const telegramUrl = `https://t.me/${managerUsername}?text=` + encodeURIComponent(text.trim());
+      sendMessageToManager(text.trim());
+    }
 
-      if (window.Telegram && window.Telegram.WebApp && window.Telegram.WebApp.openTelegramLink) {
-        window.Telegram.WebApp.openTelegramLink(telegramUrl);
-      } else {
-        window.open(telegramUrl, '_blank');
+    function askManagerAboutQuickViewProduct() {
+      if (!quickViewProductId) return;
+      const p = getProductById(quickViewProductId) || favSnapshots[quickViewProductId] || cartSnapshots[quickViewProductId];
+      if (!p) return;
+
+      blurSearchInput();
+      triggerHaptic('impact', 'light');
+      trackCatalogEvent('ask_about_product', { id: p.id });
+
+      let text = "👋 Привет! Подскажи, пожалуйста, по вещи:\n\n";
+      text += `• ${p.title}${p.size ? ` (${p.size})` : ''} — ${p.price || '0'} ЛЕЙ\n`;
+      text += `• Получение: ${selectedDeliveryMethod}\n`;
+      if (p.post_link && p.post_link !== '#') {
+        text += `🔗 ${p.post_link}\n`;
       }
+
+      sendMessageToManager(text.trim());
     }
 
     function getActiveFilterSummary() {
@@ -1426,9 +1551,7 @@
 
         osc.start(now);
         osc.stop(now + 0.07);
-      } catch (e) {
-        console.warn('Звук недоступен:', e);
-      }
+      } catch (e) {}
     }
 
     function getParsedSizes(sizeStr) {
@@ -1448,15 +1571,31 @@
         } else {
           hf.impactOccurred(style);
         }
-      } catch (e) {
-        console.warn('Haptic feedback недоступен:', e);
-      }
+      } catch (e) {}
+    }
+
+    function syncTelegramVerticalSwipes() {
+      const webApp = window.Telegram?.WebApp;
+      if (!webApp) return;
+
+      const isAnyModalOpen =
+        Boolean(document.getElementById('cartModal')?.classList.contains('open')) ||
+        Boolean(document.getElementById('quickViewModal')?.classList.contains('open'));
+
+      try {
+        if (isAnyModalOpen && typeof webApp.disableVerticalSwipes === 'function') {
+          webApp.disableVerticalSwipes();
+        } else if (!isAnyModalOpen && typeof webApp.enableVerticalSwipes === 'function') {
+          webApp.enableVerticalSwipes();
+        }
+      } catch (e) {}
     }
 
     function syncBodyModalLock() {
       const isCartOpen = document.getElementById('cartModal')?.classList.contains('open');
       const isQvOpen = document.getElementById('quickViewModal')?.classList.contains('open');
       document.body.classList.toggle('modal-open', Boolean(isCartOpen || isQvOpen));
+      syncTelegramVerticalSwipes();
     }
 
     function syncBackButton() {
@@ -1499,6 +1638,17 @@
       }
     });
 
+    window.addEventListener('pagehide', () => {
+      if (toastTimeoutId !== null) {
+        clearTimeout(toastTimeoutId);
+        toastTimeoutId = null;
+      }
+      if (audioCtx && typeof audioCtx.close === 'function') {
+        audioCtx.close().catch(() => {});
+        audioCtx = null;
+      }
+    });
+
     function loadStorageData() {
       try {
         const storedFav = localStorage.getItem('shmotshef_favorites');
@@ -1513,6 +1663,18 @@
           if (Array.isArray(parsedCart)) cart = [...new Set(parsedCart.map(String))];
         }
 
+        const storedCartMeta = localStorage.getItem(CART_META_KEY);
+        if (storedCartMeta) {
+          const parsedMeta = JSON.parse(storedCartMeta);
+          if (parsedMeta && typeof parsedMeta === 'object') cartSnapshots = parsedMeta;
+        }
+
+        const storedFavMeta = localStorage.getItem(FAV_META_KEY);
+        if (storedFavMeta) {
+          const parsedFavMeta = JSON.parse(storedFavMeta);
+          if (parsedFavMeta && typeof parsedFavMeta === 'object') favSnapshots = parsedFavMeta;
+        }
+
         const savedDelivery = localStorage.getItem(DELIVERY_PREF_KEY);
         if (savedDelivery === 'Личная встреча Кишинёв' || savedDelivery === 'Доставка почтой по Молдове/ПМР') {
           selectedDeliveryMethod = savedDelivery;
@@ -1523,9 +1685,17 @@
       applyDeliveryMethodUI();
     }
 
+    function saveSnapshots() {
+      try {
+        localStorage.setItem(CART_META_KEY, JSON.stringify(cartSnapshots));
+        localStorage.setItem(FAV_META_KEY, JSON.stringify(favSnapshots));
+      } catch (e) {}
+    }
+
     function saveFavorites() {
       try {
         localStorage.setItem('shmotshef_favorites', JSON.stringify(favorites));
+        saveSnapshots();
       } catch (e) {
         console.error("Избранное не сохранено", e);
       }
@@ -1534,6 +1704,7 @@
     function saveCart() {
       try {
         localStorage.setItem('shmotshef_cart', JSON.stringify(cart));
+        saveSnapshots();
       } catch (e) {
         console.error("Корзина не сохранена", e);
       }
@@ -1551,9 +1722,7 @@
           savedAt: Date.now(),
           items: products
         }));
-      } catch (e) {
-        console.warn('Не удалось закэшировать каталог:', e);
-      }
+      } catch (e) {}
     }
 
     function loadCatalogCache() {
@@ -1564,26 +1733,24 @@
         if (parsed && Array.isArray(parsed.items) && parsed.items.length > 0) {
           return parsed.items;
         }
-      } catch (e) {
-        console.warn('Ошибка чтения кэша каталога:', e);
-      }
+      } catch (e) {}
       return null;
     }
 
-    function syncStorageWithProducts(products) {
-      const validIds = new Set(products.map(p => String(p.id)));
-
-      const prevFavLen = favorites.length;
-      favorites = [...new Set(favorites.map(String).filter(id => validIds.has(id)))];
-      if (favorites.length !== prevFavLen) {
-        saveFavorites();
-      }
-
-      const prevCartLen = cart.length;
-      cart = [...new Set(cart.map(String).filter(id => validIds.has(id)))];
-      if (cart.length !== prevCartLen) {
-        saveCart();
-      }
+    function syncSnapshotsWithLoadedProducts() {
+      allProducts.forEach(p => {
+        const id = String(p.id);
+        const snap = {
+          id,
+          title: p.title,
+          size: p.size || '',
+          price: Number(p.price) || 0,
+          post_link: p.post_link || '#'
+        };
+        if (cart.includes(id)) cartSnapshots[id] = snap;
+        if (favorites.includes(id)) favSnapshots[id] = snap;
+      });
+      saveSnapshots();
     }
 
     function parseCSV(text) {
@@ -1639,28 +1806,29 @@
           const values = rows[r];
           const obj = {};
           rawHeaders.forEach((header, idx) => {
+            if (!header) return;
             obj[header] = values[idx] !== undefined ? values[idx] : '';
           });
 
-          const rawId = obj.id || obj['айди'] || obj['артикул'] || obj['код'] || String(r);
-          const id = String(rawId).trim();
-          const title = String(obj.title || obj['название'] || obj['вещь'] || obj['товар'] || values[0] || '').trim();
+          const rawId = obj.id ?? obj['айди'] ?? obj['артикул'] ?? obj['код'] ?? '';
+          const title = String(obj.title ?? obj['название'] ?? obj['вещь'] ?? obj['товар'] ?? '').trim();
           if (!title) continue;
 
-          const status = String(obj.status || obj['статус'] || 'available').trim().toLowerCase();
+          const id = String(rawId || title).trim();
+          const status = String(obj.status ?? obj['статус'] ?? 'available').trim().toLowerCase();
           if (status === 'sold' || status === 'продано' || status === 'hidden') continue;
 
-          const rawPrice = String(obj.price || obj['цена'] || '0').replace(/[^\d.]/g, '');
+          const rawPrice = String(obj.price ?? obj['цена'] ?? '0').replace(/[^\d.]/g, '');
           const priceNum = Number(rawPrice) || 0;
 
           parsedList.push({
             id,
             title,
-            category: String(obj.category || obj['категория'] || values[1] || '').trim(),
-            size: String(obj.size || obj['размер'] || values[2] || '').trim(),
+            category: String(obj.category ?? obj['категория'] ?? '').trim(),
+            size: String(obj.size ?? obj['размер'] ?? '').trim(),
             price: priceNum,
-            photo: String(obj.photo || obj['фото'] || obj['картинка'] || values[4] || '').trim(),
-            post_link: sanitizePostUrl(obj.post_link || obj['ссылка'] || obj['пост'] || values[5] || '#'),
+            photo: String(obj.photo ?? obj['фото'] ?? obj['картинка'] ?? '').trim(),
+            post_link: sanitizePostUrl(obj.post_link ?? obj['ссылка'] ?? obj['пост'] ?? '#'),
             status
           });
         }
@@ -1692,7 +1860,7 @@
 
     function getFilteredList() {
       if (currentTab === 'favorites') {
-        return getActiveFavoriteProducts();
+        return getFavoriteEntries().map(entry => entry.product);
       }
 
       const searchQuery = document.getElementById('searchInput') ? document.getElementById('searchInput').value.toLowerCase().trim() : '';
@@ -1743,7 +1911,7 @@
 
     function updateCounters() {
       const favCountEl = document.getElementById('favCount');
-      if (favCountEl) favCountEl.innerText = getActiveFavoriteProducts().length;
+      if (favCountEl) favCountEl.innerText = getFavoriteEntries().length;
       updateFilteredCatalogCount();
     }
 
@@ -1804,47 +1972,46 @@
       blurSearchInput();
       triggerHaptic('impact', 'light');
 
-      const product = allProducts.find(p => String(p.id) === String(id));
+      const product = getProductById(id) || favSnapshots[String(id)] || cartSnapshots[String(id)];
       if (!product) return;
 
       trackCatalogEvent('share_product', { id: product.id });
 
       const hasValidLink = product.post_link && product.post_link !== '#';
-      const shareSummary = `${product.title} • Размер: ${product.size || 'уточнить'} • ${product.price || '0'} ЛЕЙ`;
+      const shareSummary = `${product.title}${product.size ? ` • Размер: ${product.size}` : ''} • ${product.price || '0'} ЛЕЙ`;
       const shareFullText = hasValidLink
         ? `${shareSummary}\n${product.post_link}`
         : shareSummary;
 
-      if (window.Telegram && window.Telegram.WebApp && window.Telegram.WebApp.openTelegramLink && hasValidLink) {
+      if (hasValidLink) {
         const shareUrl = `https://t.me/share/url?url=${encodeURIComponent(product.post_link)}&text=${encodeURIComponent(shareSummary)}`;
-        window.Telegram.WebApp.openTelegramLink(shareUrl);
+        openTelegramTarget(shareUrl);
         return;
       }
 
       if (navigator.share) {
         navigator.share({
           title: product.title,
-          text: shareSummary,
-          url: hasValidLink ? product.post_link : undefined
+          text: shareSummary
         }).catch(() => {});
         return;
       }
 
-      if (navigator.clipboard && navigator.clipboard.writeText) {
+      if (navigator.clipboard?.writeText) {
         navigator.clipboard.writeText(shareFullText)
-          .then(() => showToast("Ссылка и описание скопированы 📋"))
-          .catch(() => showToast("Не удалось скопировать ссылку"));
+          .then(() => showToast("Описание скопировано 📋"))
+          .catch(() => showToast("Не удалось скопировать"));
       }
     }
 
-    /* Шторка быстрого просмотра */
     function openQuickView(id) {
       blurSearchInput();
-      const product = allProducts.find(p => String(p.id) === String(id));
+      const strId = String(id);
+      const product = getProductById(strId) || favSnapshots[strId] || cartSnapshots[strId];
       if (!product) return;
 
       triggerHaptic('impact', 'light');
-      quickViewProductId = String(product.id);
+      quickViewProductId = strId;
       trackCatalogEvent('open_quick_view', { id: product.id });
 
       const headerTitleEl = document.getElementById('qvHeaderTitle');
@@ -1853,6 +2020,7 @@
       const sizeLineEl = document.getElementById('qvSizeLine');
       const priceEl = document.getElementById('qvPrice');
       const postBtn = document.getElementById('qvPostBtn');
+      const cartBtn = document.getElementById('qvCartBtn');
 
       if (headerTitleEl) headerTitleEl.innerText = product.title || 'Без названия';
       if (imgEl) {
@@ -1867,6 +2035,13 @@
         sizeLineEl.innerText = product.size ? `Размер: ${product.size}` : '';
       }
       if (priceEl) priceEl.innerText = `${product.price || '0'} ЛЕЙ`;
+
+      const isAvailable = Boolean(getProductById(strId));
+      if (cartBtn) {
+        cartBtn.disabled = !isAvailable && !cart.includes(strId);
+        cartBtn.style.opacity = cartBtn.disabled ? '0.45' : '1';
+      }
+
       if (postBtn) {
         const hasLink = product.post_link && product.post_link !== '#';
         postBtn.style.opacity = hasLink ? '1' : '0.45';
@@ -1932,7 +2107,7 @@
 
     function openQuickViewPost() {
       if (!quickViewProductId) return;
-      const product = allProducts.find(p => String(p.id) === String(quickViewProductId));
+      const product = getProductById(quickViewProductId) || favSnapshots[quickViewProductId] || cartSnapshots[quickViewProductId];
       if (!product) return;
       openPostAndClose(product.id, product.post_link);
     }
@@ -2001,7 +2176,7 @@
 
         card.innerHTML = `
           <div class="image-container">
-            <img class="product-image" src="${safePhoto}" alt="${safeTitle}" loading="lazy" onerror="this.src='https://via.placeholder.com/300x400?text=No+Photo'">
+            <img class="product-image" src="${safePhoto}" alt="${safeTitle}" loading="lazy" decoding="async" onerror="this.src='https://via.placeholder.com/300x400?text=No+Photo'">
             ${safeSize ? `<span class="product-size">${safeSize}</span>` : ''}
             <button type="button" class="like-btn ${isLiked ? 'liked' : ''}" aria-label="В избранное">♥</button>
           </div>
@@ -2046,7 +2221,7 @@
       if (event.target.closest('.post-link')) {
         event.preventDefault();
         event.stopPropagation();
-        const product = allProducts.find(p => String(p.id) === productId);
+        const product = getProductById(productId);
         if (product) {
           openPostAndClose(product.id, product.post_link);
         }
@@ -2120,7 +2295,7 @@
       try {
         const categories = [...new Set(allProducts.map(p => p.category).filter(Boolean))];
 
-        let rawSizesSet = new Set();
+        const rawSizesSet = new Set();
         allProducts.forEach(p => {
           getParsedSizes(p.size).forEach(sz => rawSizesSet.add(sz));
         });
@@ -2198,12 +2373,7 @@
       syncAllOpenedPostLinksInDOM();
 
       showToast("Для просмотра сверни каталог👆🏻\nПост успешно открыт✅");
-
-      if (window.Telegram && window.Telegram.WebApp && window.Telegram.WebApp.openTelegramLink) {
-        window.Telegram.WebApp.openTelegramLink(safeUrl);
-      } else {
-        window.open(safeUrl, '_blank');
-      }
+      openTelegramTarget(safeUrl);
     }
 
     function toggleFavorite(id) {
@@ -2214,8 +2384,19 @@
       const index = favorites.indexOf(strId);
       if (index > -1) {
         favorites.splice(index, 1);
+        delete favSnapshots[strId];
       } else {
         favorites.push(strId);
+        const live = getProductById(strId);
+        if (live) {
+          favSnapshots[strId] = {
+            id: strId,
+            title: live.title,
+            size: live.size || '',
+            price: Number(live.price) || 0,
+            post_link: live.post_link || '#'
+          };
+        }
       }
       saveFavorites();
       updateCounters();
@@ -2235,9 +2416,22 @@
       const index = cart.indexOf(strId);
       if (index > -1) {
         cart.splice(index, 1);
+        delete cartSnapshots[strId];
         triggerHaptic('impact', 'light');
       } else {
+        const live = getProductById(strId);
+        if (!live) {
+          showToast("Эта вещь уже недоступна в каталоге");
+          return;
+        }
         cart.push(strId);
+        cartSnapshots[strId] = {
+          id: strId,
+          title: live.title,
+          size: live.size || '',
+          price: Number(live.price) || 0,
+          post_link: live.post_link || '#'
+        };
         triggerHaptic('notification', 'success');
       }
       saveCart();
@@ -2246,10 +2440,30 @@
       syncCardStateInDOM(strId, 'cart');
     }
 
+    function getCartItemsWithAvailability() {
+      return cart.map(id => {
+        const strId = String(id);
+        const live = getProductById(strId);
+        const snap = cartSnapshots[strId] || favSnapshots[strId] || {
+          id: strId,
+          title: `Товар #${strId}`,
+          size: '',
+          price: 0,
+          post_link: '#'
+        };
+        return {
+          id: strId,
+          product: live || snap,
+          isAvailable: Boolean(live)
+        };
+      });
+    }
+
     function updateCartUI() {
       const cartBar = document.getElementById('cartBar');
       const countText = document.getElementById('cartCountText');
       const totalPriceEl = document.getElementById('cartTotalPrice');
+      const checkoutBtn = document.getElementById('checkoutSubmitBtn');
 
       if (!cartBar) return;
 
@@ -2259,14 +2473,19 @@
         return;
       }
 
-      let totalSum = 0;
-      cart.forEach(id => {
-        const product = allProducts.find(p => String(p.id) === String(id));
-        if (product) totalSum += Number(product.price) || 0;
-      });
+      const items = getCartItemsWithAvailability();
+      const availableItems = items.filter(i => i.isAvailable);
+      const totalSum = availableItems.reduce((sum, i) => sum + (Number(i.product.price) || 0), 0);
 
-      if (countText) countText.innerText = `${cart.length} товаров`;
+      if (countText) {
+        const soldCount = items.length - availableItems.length;
+        countText.innerText = soldCount > 0
+          ? `${availableItems.length} в наличии • ${soldCount} продано`
+          : `${items.length} товаров`;
+      }
       if (totalPriceEl) totalPriceEl.innerText = `${totalSum} ЛЕЙ`;
+      if (checkoutBtn) checkoutBtn.disabled = availableItems.length === 0;
+
       cartBar.classList.add('visible');
       updateScrollTopBtn();
     }
@@ -2289,11 +2508,6 @@
 
     function openCartModal() {
       blurSearchInput();
-      if (allProducts.length > 0) {
-        syncStorageWithProducts(allProducts);
-        updateCartUI();
-        updateFavoritesReminderUI();
-      }
       if (cart.length === 0) {
         closeCartModalDirect();
         return;
@@ -2305,24 +2519,29 @@
       if (!listEl) return;
       listEl.innerHTML = '';
 
-      cart.forEach(id => {
-        const product = allProducts.find(p => String(p.id) === String(id));
-        if (!product) return;
-
+      const items = getCartItemsWithAvailability();
+      items.forEach(({ id, product, isAvailable }) => {
         const row = document.createElement('div');
-        row.className = 'cart-item-row';
+        row.className = `cart-item-row${isAvailable ? '' : ' unavailable'}`;
         row.setAttribute('data-cart-id', String(id));
+        const sizePart = product.size ? ` (${escapeHtml(product.size)})` : '';
         row.innerHTML = `
           <div>
-            <div style="font-size:0.85rem; font-weight:500;">${escapeHtml(product.title)} (${escapeHtml(product.size)})</div>
-            <div style="font-size:0.8rem; color:#8e8e93;">${escapeHtml(product.price)} ЛЕЙ</div>
+            <div style="font-size:0.85rem; font-weight:500;">${escapeHtml(product.title)}${sizePart}</div>
+            <div style="font-size:0.8rem; color:#8e8e93;">${escapeHtml(product.price || 0)} ЛЕЙ</div>
+            ${!isAvailable ? `<div class="cart-item-status">Удалено из таблицы (возможно, продано)</div>` : ''}
           </div>
           <button type="button" class="remove-item" onclick="removeFromCart('${escapeHtml(String(id))}')">Удалить</button>
         `;
         listEl.appendChild(row);
       });
 
-      trackCatalogEvent('open_cart', { itemsCount: cart.length });
+      const checkoutBtn = document.getElementById('checkoutSubmitBtn');
+      if (checkoutBtn) {
+        checkoutBtn.disabled = !items.some(i => i.isAvailable);
+      }
+
+      trackCatalogEvent('open_cart', { itemsCount: items.length });
 
       const modal = document.getElementById('cartModal');
       if (modal) {
@@ -2347,6 +2566,7 @@
       const strId = String(id);
       triggerHaptic('impact', 'light');
       cart = cart.filter(item => String(item) !== strId);
+      delete cartSnapshots[strId];
       saveCart();
       updateCartUI();
       updateFavoritesReminderUI();
@@ -2356,6 +2576,10 @@
       const row = document.querySelector(`#cartItemsList .cart-item-row[data-cart-id="${safeId}"]`);
       if (row) row.remove();
 
+      const remainingAvailable = getCartItemsWithAvailability().some(i => i.isAvailable);
+      const checkoutBtn = document.getElementById('checkoutSubmitBtn');
+      if (checkoutBtn) checkoutBtn.disabled = !remainingAvailable;
+
       if (cart.length === 0) {
         closeCartModal();
       }
@@ -2364,20 +2588,19 @@
     function buildOrderText(includeLinks = true) {
       const commentInput = document.getElementById('orderCommentInput');
       const commentText = commentInput ? commentInput.value.trim().slice(0, 300) : '';
+      const availableItems = getCartItemsWithAvailability().filter(i => i.isAvailable);
 
       let orderText = "🛍 Заказ из каталога «ОДЕЖДА У ШЕФА🥩»:\n\n";
       let totalSum = 0;
 
-      cart.forEach((id, index) => {
-        const product = allProducts.find(p => String(p.id) === String(id));
-        if (product) {
-          orderText += `${index + 1}. ${product.title} (${product.size}) — ${product.price} ЛЕЙ\n`;
-          if (includeLinks && product.post_link && product.post_link !== '#') {
-            orderText += `🔗 ${product.post_link}\n`;
-          }
-          orderText += `\n`;
-          totalSum += Number(product.price) || 0;
+      availableItems.forEach(({ product }, index) => {
+        const sizePart = product.size ? ` (${product.size})` : '';
+        orderText += `${index + 1}. ${product.title}${sizePart} — ${product.price || 0} ЛЕЙ\n`;
+        if (includeLinks && product.post_link && product.post_link !== '#') {
+          orderText += `🔗 ${product.post_link}\n`;
         }
+        orderText += `\n`;
+        totalSum += Number(product.price) || 0;
       });
 
       orderText += `📦 Получение: ${selectedDeliveryMethod}\n`;
@@ -2385,59 +2608,28 @@
         orderText += `💬 Комментарий: ${commentText}\n`;
       }
       orderText += `💰 Общая сумма: ${totalSum} ЛЕЙ`;
-      return orderText;
-    }
-
-    function openTelegramOrderLink(text) {
-      const managerUsername = "shmotshefsms";
-      const telegramUrl = `https://t.me/${managerUsername}?text=` + encodeURIComponent(text);
-
-      if (window.Telegram && window.Telegram.WebApp && window.Telegram.WebApp.openTelegramLink) {
-        window.Telegram.WebApp.openTelegramLink(telegramUrl);
-      } else {
-        window.open(telegramUrl, '_blank');
-      }
+      return orderText.trim();
     }
 
     function sendOrderToManager() {
-      if (cart.length === 0) return;
+      const availableItems = getCartItemsWithAvailability().filter(i => i.isAvailable);
+      if (availableItems.length === 0) {
+        showToast("В корзине нет доступных вещей");
+        return;
+      }
 
       trackCatalogEvent('checkout_order', {
-        itemsCount: cart.length,
+        itemsCount: availableItems.length,
         delivery: selectedDeliveryMethod
       });
 
       const fullOrderText = buildOrderText(true);
       const compactOrderText = buildOrderText(false);
-      const managerUsername = "shmotshefsms";
-      const maxEncodedLength = 1800;
-
-      const fullEncoded = encodeURIComponent(fullOrderText);
-      if (fullEncoded.length <= maxEncodedLength) {
-        openTelegramOrderLink(fullOrderText);
-        return;
-      }
-
-      const compactEncoded = encodeURIComponent(compactOrderText);
-      if (compactEncoded.length <= maxEncodedLength) {
-        openTelegramOrderLink(compactOrderText);
-        return;
-      }
-
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(fullOrderText).catch(() => {});
-      }
-
-      const shortFallbackText = `🛍 Заказ (${cart.length} шт.) — текст заказа скопирован в буфер обмена. Вставь его в чат.`;
-      const fallbackUrl = `https://t.me/${managerUsername}?text=` + encodeURIComponent(shortFallbackText);
-
-      showToast("Заказ большой — полный текст скопирован в буфер обмена 📋");
-
-      if (window.Telegram && window.Telegram.WebApp && window.Telegram.WebApp.openTelegramLink) {
-        window.Telegram.WebApp.openTelegramLink(fallbackUrl);
-      } else {
-        window.open(fallbackUrl, '_blank');
-      }
+      sendMessageToManager(
+        fullOrderText,
+        compactOrderText,
+        "Заказ большой — полный текст скопирован в буфер обмена 📋"
+      );
     }
 
     function switchTab(tab) {
@@ -2469,32 +2661,43 @@
     function applyLoadedCatalog(parsed) {
       if (!parsed || parsed.length === 0) return;
       allProducts = shuffleArray(parsed);
+      rebuildProductIndex();
       isCatalogReady = true;
       saveCatalogCache(allProducts);
-      syncStorageWithProducts(allProducts);
+      syncSnapshotsWithLoadedProducts();
       isCatalogLoading = false;
       populateFilterOptions();
       filterProducts();
       updateCartUI();
       updateFavoritesReminderUI();
+      if (document.getElementById('cartModal')?.classList.contains('open')) {
+        openCartModal();
+      }
     }
 
     function loadCatalog() {
-      isCatalogLoading = true;
-      renderSkeletons(6);
+      const reqId = ++catalogRequestSeq;
+      const hasCached = allProducts.length > 0;
+
+      if (!hasCached) {
+        isCatalogLoading = true;
+        renderSkeletons(6);
+      }
 
       const runFetch = () => {
         fetchCatalogWithTimeout(CSV_URL, 8000)
           .then(text => {
+            if (reqId !== catalogRequestSeq) return;
             const parsed = parseCSV(text);
             if (parsed.length > 0) {
               applyLoadedCatalog(parsed);
             } else {
               const cached = loadCatalogCache();
-              if (cached) {
+              if (cached && allProducts.length === 0) {
                 allProducts = cached;
+                rebuildProductIndex();
                 isCatalogReady = true;
-                syncStorageWithProducts(allProducts);
+                syncSnapshotsWithLoadedProducts();
                 populateFilterOptions();
               }
               isCatalogLoading = false;
@@ -2504,12 +2707,14 @@
             }
           })
           .catch(err => {
+            if (reqId !== catalogRequestSeq) return;
             console.error('Ошибка загрузки таблицы', err);
             const cached = loadCatalogCache();
-            if (cached) {
+            if (cached && allProducts.length === 0) {
               allProducts = cached;
+              rebuildProductIndex();
               isCatalogReady = true;
-              syncStorageWithProducts(allProducts);
+              syncSnapshotsWithLoadedProducts();
               populateFilterOptions();
             }
             isCatalogLoading = false;
@@ -2531,7 +2736,6 @@
       loadCatalog();
     }
 
-    // Старт
     const qvShareIconEl = document.getElementById('qvShareIcon');
     if (qvShareIconEl) qvShareIconEl.innerHTML = PAPER_PLANE_SVG;
 
@@ -2539,8 +2743,10 @@
     const initialCached = loadCatalogCache();
     if (initialCached) {
       allProducts = initialCached;
+      rebuildProductIndex();
       isCatalogReady = true;
       populateFilterOptions();
+      renderProducts(getFilteredList());
     }
     updateCartUI();
     updateFilterControlsUI();
