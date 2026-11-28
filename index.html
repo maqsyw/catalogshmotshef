@@ -262,6 +262,64 @@
       margin-top: 14px;
     }
 
+    /* Умное напоминание во вкладке «Избранное» */
+    .fav-reminder-card {
+      display: none;
+      flex-direction: column;
+      gap: 10px;
+      background-color: #16161a;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 16px;
+      padding: 14px;
+      margin-bottom: 14px;
+    }
+
+    .fav-reminder-card.visible {
+      display: flex;
+    }
+
+    .fav-reminder-title {
+      font-size: 0.85rem;
+      font-weight: 600;
+      line-height: 1.35;
+    }
+
+    .fav-reminder-sub {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      line-height: 1.4;
+      margin-top: 2px;
+    }
+
+    .fav-reminder-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .fav-reminder-btn {
+      padding: 10px 12px;
+      border-radius: 11px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      cursor: pointer;
+      border: 1px solid var(--border-color);
+      background-color: #1f1f24;
+      color: var(--text-main);
+      text-align: center;
+      transition: transform 0.14s ease, background-color 0.2s ease;
+    }
+
+    .fav-reminder-btn:active {
+      transform: scale(0.97);
+    }
+
+    .fav-reminder-btn.primary {
+      background-color: var(--accent-color);
+      color: var(--bg-color);
+      border-color: var(--accent-color);
+    }
+
     .catalog-grid {
       display: grid;
       grid-template-columns: repeat(2, 1fr);
@@ -642,12 +700,14 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
-      margin-bottom: 16px;
+      gap: 12px;
+      margin-bottom: 14px;
     }
 
     .modal-title {
-      font-size: 1.1rem;
+      font-size: 1.05rem;
       font-weight: 600;
+      line-height: 1.3;
     }
 
     .modal-close {
@@ -658,6 +718,7 @@
       cursor: pointer;
       line-height: 1;
       padding: 2px 6px;
+      flex-shrink: 0;
     }
 
     /* Шторка быстрого просмотра товара */
@@ -681,21 +742,15 @@
     .quick-view-meta {
       display: flex;
       justify-content: space-between;
-      align-items: flex-start;
+      align-items: center;
       gap: 12px;
       margin-bottom: 14px;
     }
 
-    .quick-view-title {
-      font-size: 1rem;
-      font-weight: 600;
-      line-height: 1.35;
-    }
-
-    .quick-view-sub {
-      font-size: 0.78rem;
+    .quick-view-size-label {
+      font-size: 0.88rem;
+      font-weight: 500;
       color: var(--text-muted);
-      margin-top: 4px;
     }
 
     .quick-view-price {
@@ -907,6 +962,17 @@
     <button type="button" class="reset-filters-btn" onclick="resetAllFilters()">Сбросить всё</button>
   </div>
 
+  <div id="favReminderCard" class="fav-reminder-card">
+    <div>
+      <div id="favReminderTitle" class="fav-reminder-title">В избранном несколько вещей</div>
+      <div class="fav-reminder-sub">Можно перенести их в корзину одним нажатием или уточнить детали по списку.</div>
+    </div>
+    <div class="fav-reminder-actions">
+      <button type="button" class="fav-reminder-btn primary" onclick="moveFavoritesToCart()">Перенести всё в корзину</button>
+      <button type="button" class="fav-reminder-btn" onclick="askManagerAboutFavorites()">Уточнить по этим вещам</button>
+    </div>
+  </div>
+
   <div id="catalog" class="catalog-grid"></div>
 
   <button id="scrollTopBtn" class="scroll-top-btn" onclick="scrollToTop()" aria-label="Наверх">↑</button>
@@ -923,26 +989,26 @@
   <div id="quickViewModal" class="modal-overlay" onclick="closeQuickViewModal(event)">
     <div class="modal-content" onclick="event.stopPropagation()">
       <div class="modal-header">
-        <div class="modal-title" id="qvHeaderCategory">Просмотр вещи</div>
+        <div class="modal-title" id="qvHeaderTitle">Просмотр вещи</div>
         <button class="modal-close" onclick="closeQuickViewDirect()">&times;</button>
       </div>
       <div class="quick-view-image-wrap">
         <img id="qvImage" class="quick-view-image" src="" alt="" onerror="this.src='https://via.placeholder.com/300x400?text=No+Photo'">
-        <span id="qvSize" class="product-size"></span>
+        <span id="qvSizeBadge" class="product-size"></span>
         <button id="qvLikeBtn" class="like-btn" onclick="toggleQuickViewFavorite()">♥</button>
       </div>
       <div class="quick-view-meta">
-        <div>
-          <div id="qvTitle" class="quick-view-title"></div>
-          <div id="qvSub" class="quick-view-sub"></div>
-        </div>
+        <div id="qvSizeLine" class="quick-view-size-label"></div>
         <div id="qvPrice" class="quick-view-price"></div>
       </div>
       <div class="quick-view-actions">
         <button id="qvCartBtn" class="action-btn quick-view-primary-btn" onclick="toggleQuickViewCart()">В корзину</button>
         <div class="quick-view-secondary-row">
           <button type="button" id="qvPostBtn" class="secondary-sheet-btn" onclick="openQuickViewPost()">Открыть пост ↗</button>
-          <button type="button" class="secondary-sheet-btn" onclick="shareQuickViewProduct()">Поделиться</button>
+          <button type="button" class="secondary-sheet-btn" onclick="shareQuickViewProduct()">
+            <span id="qvShareIcon"></span>
+            <span>Поделиться</span>
+          </button>
         </div>
       </div>
     </div>
@@ -995,6 +1061,12 @@
     const DELIVERY_PREF_KEY = 'shmotshef_delivery_method_v1';
     const SORT_MODES = ['shuffle', 'asc', 'desc'];
 
+    const PAPER_PLANE_SVG = `
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+        <path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"></path>
+      </svg>
+    `;
+
     let allProducts = [];
     let isCatalogLoading = true;
     let isCatalogReady = false;
@@ -1045,23 +1117,74 @@
       }, duration);
     }
 
-    function applyTelegramThemeHints() {
-      try {
-        const tp = window.Telegram?.WebApp?.themeParams;
-        if (!tp) return;
-        if (tp.bg_color) {
-          document.documentElement.style.setProperty('--bg-color', tp.bg_color);
+    function getActiveFavoriteProducts() {
+      const validSet = new Set(allProducts.map(p => String(p.id)));
+      return favorites
+        .map(id => String(id))
+        .filter(id => validSet.has(id))
+        .map(id => allProducts.find(p => String(p.id) === id))
+        .filter(Boolean);
+    }
+
+    function updateFavoritesReminderUI() {
+      const card = document.getElementById('favReminderCard');
+      const titleEl = document.getElementById('favReminderTitle');
+      if (!card) return;
+
+      const favProducts = getActiveFavoriteProducts();
+      const shouldShow = currentTab === 'favorites' && favProducts.length >= 2 && cart.length === 0;
+      card.classList.toggle('visible', shouldShow);
+
+      if (shouldShow && titleEl) {
+        titleEl.textContent = `В избранном ${favProducts.length} вещи — не потеряйте выбор`;
+      }
+    }
+
+    function moveFavoritesToCart() {
+      const favProducts = getActiveFavoriteProducts();
+      if (favProducts.length === 0) return;
+
+      blurSearchInput();
+      triggerHaptic('notification', 'success');
+
+      const cartSet = new Set(cart.map(String));
+      favProducts.forEach(p => cartSet.add(String(p.id)));
+      cart = [...cartSet];
+
+      saveCart();
+      updateCartUI();
+      updateFavoritesReminderUI();
+
+      favProducts.forEach(p => syncCardStateInDOM(p.id, 'cart'));
+      trackCatalogEvent('move_favorites_to_cart', { count: favProducts.length });
+      openCartModal();
+    }
+
+    function askManagerAboutFavorites() {
+      const favProducts = getActiveFavoriteProducts();
+      if (favProducts.length === 0) return;
+
+      blurSearchInput();
+      triggerHaptic('impact', 'light');
+      trackCatalogEvent('ask_about_favorites', { count: favProducts.length });
+
+      let text = "👋 Привет! Подскажи, пожалуйста, по вещам из моего избранного:\n\n";
+      favProducts.forEach((p, idx) => {
+        text += `${idx + 1}. ${p.title} (${p.size || 'размер уточнить'}) — ${p.price || '0'} ЛЕЙ\n`;
+        if (p.post_link && p.post_link !== '#') {
+          text += `🔗 ${p.post_link}\n`;
         }
-        if (tp.secondary_bg_color) {
-          document.documentElement.style.setProperty('--card-bg', tp.secondary_bg_color);
-        }
-        if (tp.text_color) {
-          document.documentElement.style.setProperty('--text-main', tp.text_color);
-        }
-        if (tp.hint_color) {
-          document.documentElement.style.setProperty('--text-muted', tp.hint_color);
-        }
-      } catch (e) {}
+        text += `\n`;
+      });
+
+      const managerUsername = "shmotshefsms";
+      const telegramUrl = `https://t.me/${managerUsername}?text=` + encodeURIComponent(text.trim());
+
+      if (window.Telegram && window.Telegram.WebApp && window.Telegram.WebApp.openTelegramLink) {
+        window.Telegram.WebApp.openTelegramLink(telegramUrl);
+      } else {
+        window.open(telegramUrl, '_blank');
+      }
     }
 
     function getActiveFilterSummary() {
@@ -1568,15 +1691,15 @@
     }
 
     function getFilteredList() {
+      if (currentTab === 'favorites') {
+        return getActiveFavoriteProducts();
+      }
+
       const searchQuery = document.getElementById('searchInput') ? document.getElementById('searchInput').value.toLowerCase().trim() : '';
       const selectedCategory = document.getElementById('categoryFilter') ? document.getElementById('categoryFilter').value : 'all';
       const selectedSize = document.getElementById('sizeFilter') ? document.getElementById('sizeFilter').value : 'all';
 
       let list = [...allProducts];
-
-      if (currentTab === 'favorites') {
-        list = list.filter(p => favorites.includes(String(p.id)));
-      }
 
       if (searchQuery) {
         list = list.filter(p => (p.title && p.title.toLowerCase().includes(searchQuery)) || (p.category && p.category.toLowerCase().includes(searchQuery)));
@@ -1599,15 +1722,29 @@
     function updateFilteredCatalogCount() {
       const catalogCountEl = document.getElementById('catalogCount');
       if (!catalogCountEl) return;
-      catalogCountEl.innerText = getFilteredList().length;
+
+      const searchQuery = document.getElementById('searchInput') ? document.getElementById('searchInput').value.toLowerCase().trim() : '';
+      const selectedCategory = document.getElementById('categoryFilter') ? document.getElementById('categoryFilter').value : 'all';
+      const selectedSize = document.getElementById('sizeFilter') ? document.getElementById('sizeFilter').value : 'all';
+
+      let list = [...allProducts];
+      if (searchQuery) {
+        list = list.filter(p => (p.title && p.title.toLowerCase().includes(searchQuery)) || (p.category && p.category.toLowerCase().includes(searchQuery)));
+      }
+      if (selectedCategory !== 'all') {
+        list = list.filter(p => p.category === selectedCategory);
+      }
+      if (selectedSize !== 'all') {
+        list = list.filter(p => getParsedSizes(p.size).includes(selectedSize.toUpperCase()));
+      }
+
+      catalogCountEl.innerText = list.length;
     }
 
     function updateCounters() {
       const favCountEl = document.getElementById('favCount');
-      if (favCountEl) favCountEl.innerText = favorites.length;
-      if (currentTab === 'catalog') {
-        updateFilteredCatalogCount();
-      }
+      if (favCountEl) favCountEl.innerText = getActiveFavoriteProducts().length;
+      updateFilteredCatalogCount();
     }
 
     function syncCardStateInDOM(id, animate = false) {
@@ -1710,29 +1847,24 @@
       quickViewProductId = String(product.id);
       trackCatalogEvent('open_quick_view', { id: product.id });
 
-      const headerCatEl = document.getElementById('qvHeaderCategory');
+      const headerTitleEl = document.getElementById('qvHeaderTitle');
       const imgEl = document.getElementById('qvImage');
-      const sizeEl = document.getElementById('qvSize');
-      const titleEl = document.getElementById('qvTitle');
-      const subEl = document.getElementById('qvSub');
+      const sizeBadgeEl = document.getElementById('qvSizeBadge');
+      const sizeLineEl = document.getElementById('qvSizeLine');
       const priceEl = document.getElementById('qvPrice');
       const postBtn = document.getElementById('qvPostBtn');
 
-      if (headerCatEl) headerCatEl.innerText = product.category || 'Просмотр вещи';
+      if (headerTitleEl) headerTitleEl.innerText = product.title || 'Без названия';
       if (imgEl) {
         imgEl.src = product.photo || '';
         imgEl.alt = product.title || '';
       }
-      if (sizeEl) {
-        sizeEl.innerText = product.size || '';
-        sizeEl.style.display = product.size ? 'inline-block' : 'none';
+      if (sizeBadgeEl) {
+        sizeBadgeEl.innerText = product.size || '';
+        sizeBadgeEl.style.display = product.size ? 'inline-block' : 'none';
       }
-      if (titleEl) titleEl.innerText = product.title || 'Без названия';
-      if (subEl) {
-        const parts = [];
-        if (product.category) parts.push(product.category);
-        if (product.size) parts.push(`Размер: ${product.size}`);
-        subEl.innerText = parts.join(' • ');
+      if (sizeLineEl) {
+        sizeLineEl.innerText = product.size ? `Размер: ${product.size}` : '';
       }
       if (priceEl) priceEl.innerText = `${product.price || '0'} ЛЕЙ`;
       if (postBtn) {
@@ -1816,6 +1948,7 @@
 
       updateCounters();
       updateFilterControlsUI();
+      updateFavoritesReminderUI();
 
       if (isCatalogLoading && currentTab === 'catalog' && allProducts.length === 0) {
         renderSkeletons(6);
@@ -1877,11 +2010,7 @@
             <div class="product-links">
               <a class="post-link" style="${hasLink ? '' : 'opacity:0.45;pointer-events:none;'}" href="#">${postLabel}</a>
               <button type="button" class="share-mini-btn" aria-label="Поделиться">
-                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                  <path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/>
-                  <polyline points="16 6 12 2 8 6"/>
-                  <line x1="12" y1="2" x2="12" y2="15"/>
-                </svg>
+                ${PAPER_PLANE_SVG}
               </button>
             </div>
             <div class="product-footer">
@@ -2090,6 +2219,7 @@
       }
       saveFavorites();
       updateCounters();
+      updateFavoritesReminderUI();
 
       if (currentTab === 'favorites') {
         filterProducts();
@@ -2112,6 +2242,7 @@
       }
       saveCart();
       updateCartUI();
+      updateFavoritesReminderUI();
       syncCardStateInDOM(strId, 'cart');
     }
 
@@ -2161,6 +2292,7 @@
       if (allProducts.length > 0) {
         syncStorageWithProducts(allProducts);
         updateCartUI();
+        updateFavoritesReminderUI();
       }
       if (cart.length === 0) {
         closeCartModalDirect();
@@ -2217,6 +2349,7 @@
       cart = cart.filter(item => String(item) !== strId);
       saveCart();
       updateCartUI();
+      updateFavoritesReminderUI();
       syncCardStateInDOM(strId);
 
       const safeId = strId.replace(/"/g, '\\"');
@@ -2318,7 +2451,6 @@
       const filters = document.getElementById('filtersContainer');
 
       if (tab === 'favorites') {
-        resetFilters();
         if (searchBar) searchBar.style.display = 'none';
         if (chipsWrap) chipsWrap.style.display = 'none';
         if (filters) filters.style.display = 'none';
@@ -2330,6 +2462,7 @@
 
       syncCategoryChipsUI();
       updateFilterControlsUI();
+      updateFavoritesReminderUI();
       filterProducts();
     }
 
@@ -2343,6 +2476,7 @@
       populateFilterOptions();
       filterProducts();
       updateCartUI();
+      updateFavoritesReminderUI();
     }
 
     function loadCatalog() {
@@ -2366,6 +2500,7 @@
               isCatalogLoading = false;
               filterProducts();
               updateCartUI();
+              updateFavoritesReminderUI();
             }
           })
           .catch(err => {
@@ -2380,6 +2515,7 @@
             isCatalogLoading = false;
             filterProducts();
             updateCartUI();
+            updateFavoritesReminderUI();
           });
       };
 
@@ -2396,6 +2532,9 @@
     }
 
     // Старт
+    const qvShareIconEl = document.getElementById('qvShareIcon');
+    if (qvShareIconEl) qvShareIconEl.innerHTML = PAPER_PLANE_SVG;
+
     loadStorageData();
     const initialCached = loadCatalogCache();
     if (initialCached) {
@@ -2405,13 +2544,12 @@
     }
     updateCartUI();
     updateFilterControlsUI();
+    updateFavoritesReminderUI();
 
     if (window.Telegram && window.Telegram.WebApp) {
       try {
         window.Telegram.WebApp.ready();
         window.Telegram.WebApp.expand();
-        applyTelegramThemeHints();
-        window.Telegram.WebApp.onEvent?.('themeChanged', applyTelegramThemeHints);
         window.Telegram.WebApp.BackButton?.onClick(handleTelegramBackButton);
       } catch (e) {}
     }
