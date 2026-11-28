@@ -1005,7 +1005,10 @@
         <button id="qvCartBtn" class="action-btn quick-view-primary-btn" onclick="toggleQuickViewCart()">В корзину</button>
         <div class="quick-view-secondary-row">
           <button type="button" id="qvPostBtn" class="secondary-sheet-btn" onclick="openQuickViewPost()">Открыть пост ↗</button>
-          <button type="button" class="secondary-sheet-btn" onclick="shareQuickViewProduct()">Поделиться</button>
+          <button type="button" class="secondary-sheet-btn" onclick="shareQuickViewProduct()">
+            <span id="qvShareIcon"></span>
+            <span>Поделиться</span>
+          </button>
         </div>
       </div>
     </div>
@@ -1059,9 +1062,8 @@
     const SORT_MODES = ['shuffle', 'asc', 'desc'];
 
     const PAPER_PLANE_SVG = `
-      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-        <line x1="22" y1="2" x2="11" y2="13"></line>
-        <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+        <path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"></path>
       </svg>
     `;
 
@@ -1689,15 +1691,15 @@
     }
 
     function getFilteredList() {
+      if (currentTab === 'favorites') {
+        return getActiveFavoriteProducts();
+      }
+
       const searchQuery = document.getElementById('searchInput') ? document.getElementById('searchInput').value.toLowerCase().trim() : '';
       const selectedCategory = document.getElementById('categoryFilter') ? document.getElementById('categoryFilter').value : 'all';
       const selectedSize = document.getElementById('sizeFilter') ? document.getElementById('sizeFilter').value : 'all';
 
       let list = [...allProducts];
-
-      if (currentTab === 'favorites') {
-        list = list.filter(p => favorites.includes(String(p.id)));
-      }
 
       if (searchQuery) {
         list = list.filter(p => (p.title && p.title.toLowerCase().includes(searchQuery)) || (p.category && p.category.toLowerCase().includes(searchQuery)));
@@ -1720,15 +1722,29 @@
     function updateFilteredCatalogCount() {
       const catalogCountEl = document.getElementById('catalogCount');
       if (!catalogCountEl) return;
-      catalogCountEl.innerText = getFilteredList().length;
+
+      const searchQuery = document.getElementById('searchInput') ? document.getElementById('searchInput').value.toLowerCase().trim() : '';
+      const selectedCategory = document.getElementById('categoryFilter') ? document.getElementById('categoryFilter').value : 'all';
+      const selectedSize = document.getElementById('sizeFilter') ? document.getElementById('sizeFilter').value : 'all';
+
+      let list = [...allProducts];
+      if (searchQuery) {
+        list = list.filter(p => (p.title && p.title.toLowerCase().includes(searchQuery)) || (p.category && p.category.toLowerCase().includes(searchQuery)));
+      }
+      if (selectedCategory !== 'all') {
+        list = list.filter(p => p.category === selectedCategory);
+      }
+      if (selectedSize !== 'all') {
+        list = list.filter(p => getParsedSizes(p.size).includes(selectedSize.toUpperCase()));
+      }
+
+      catalogCountEl.innerText = list.length;
     }
 
     function updateCounters() {
       const favCountEl = document.getElementById('favCount');
-      if (favCountEl) favCountEl.innerText = favorites.length;
-      if (currentTab === 'catalog') {
-        updateFilteredCatalogCount();
-      }
+      if (favCountEl) favCountEl.innerText = getActiveFavoriteProducts().length;
+      updateFilteredCatalogCount();
     }
 
     function syncCardStateInDOM(id, animate = false) {
@@ -2516,6 +2532,9 @@
     }
 
     // Старт
+    const qvShareIconEl = document.getElementById('qvShareIcon');
+    if (qvShareIconEl) qvShareIconEl.innerHTML = PAPER_PLANE_SVG;
+
     loadStorageData();
     const initialCached = loadCatalogCache();
     if (initialCached) {
