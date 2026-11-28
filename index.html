@@ -543,6 +543,7 @@
     let currentTab = 'catalog';
     let openedPostId = null;
     let audioCtx = null;
+    let toastTimeoutId = null;
 
     const CSV_URL = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vQd7Cly6op0lIJW7DB7ari7rIN9OP_Q_wt3xeykDCjahiyIBp4kY6qzsI-zLbcndE6BFzLntFgUWMek/pub?output=csv';
 
@@ -796,14 +797,59 @@
       catalogCountEl.innerText = list.length;
     }
 
+    function updateCounters() {
+      const favCountEl = document.getElementById('favCount');
+      if (favCountEl) favCountEl.innerText = favorites.length;
+      updateFilteredCatalogCount();
+    }
+
+    function syncCardStateInDOM(id) {
+      const catalogEl = document.getElementById('catalog');
+      if (!catalogEl) return;
+
+      const safeId = String(id).replace(/"/g, '\\"');
+      const card = catalogEl.querySelector(`.product-card[data-product-id="${safeId}"]`);
+      if (!card) return;
+
+      const isLiked = favorites.includes(id);
+      const inCart = cart.includes(id);
+      const isOpened = openedPostId === id;
+
+      const likeBtn = card.querySelector('.like-btn');
+      if (likeBtn) {
+        likeBtn.classList.toggle('liked', isLiked);
+      }
+
+      const cartBtn = card.querySelector('.action-btn');
+      if (cartBtn) {
+        cartBtn.classList.toggle('in-cart', inCart);
+        cartBtn.innerText = inCart ? 'В корзине ✓' : 'В корзину';
+      }
+
+      const postLink = card.querySelector('.post-link');
+      if (postLink) {
+        postLink.innerText = isOpened ? 'Открыто ↗' : 'Смотреть пост ↗';
+      }
+    }
+
+    function syncAllOpenedPostLinksInDOM() {
+      const catalogEl = document.getElementById('catalog');
+      if (!catalogEl) return;
+
+      catalogEl.querySelectorAll('.product-card').forEach(card => {
+        const cardId = card.getAttribute('data-product-id');
+        const postLink = card.querySelector('.post-link');
+        if (postLink) {
+          postLink.innerText = cardId === openedPostId ? 'Открыто ↗' : 'Смотреть пост ↗';
+        }
+      });
+    }
+
     function renderProducts(products) {
       const catalogEl = document.getElementById('catalog');
       if (!catalogEl) return;
 
-      const favCountEl = document.getElementById('favCount');
-      if (favCountEl) favCountEl.innerText = favorites.length;
-
-      updateFilteredCatalogCount();
+      updateCounters();
 
       if (isCatalogLoading && currentTab === 'catalog' && allProducts.length === 0) {
         renderSkeletons(6);
@@ -827,6 +873,7 @@
 
         const card = document.createElement('div');
         card.className = 'product-card';
+        card.setAttribute('data-product-id', String(item.id));
         card.innerHTML = `
           <div class="image-container">
             <img class="product-image" src="${item.photo || ''}" alt="${item.title || ''}" onerror="this.src='https://via.placeholder.com/300x400?text=No+Photo'">
@@ -918,10 +965,18 @@
     function showToast(text) {
       const toast = document.getElementById('toastBanner');
       if (!toast) return;
+
+      if (toastTimeoutId !== null) {
+        clearTimeout(toastTimeoutId);
+        toastTimeoutId = null;
+      }
+
       toast.innerText = text;
       toast.style.display = 'block';
-      setTimeout(() => {
+
+      toastTimeoutId = setTimeout(() => {
         toast.style.display = 'none';
+        toastTimeoutId = null;
       }, 5000);
     }
 
@@ -933,7 +988,7 @@
       triggerHaptic('impact', 'light');
 
       openedPostId = id;
-      filterProducts();
+      syncAllOpenedPostLinksInDOM();
 
       showToast("Для просмотра сверни каталог👆🏻\nПост успешно открыт✅");
 
@@ -955,7 +1010,13 @@
         favorites.push(id);
       }
       saveFavorites();
-      filterProducts();
+      updateCounters();
+
+      if (currentTab === 'favorites') {
+        filterProducts();
+      } else {
+        syncCardStateInDOM(id);
+      }
     }
 
     function toggleCart(id) {
@@ -970,7 +1031,7 @@
       }
       saveCart();
       updateCartUI();
-      filterProducts();
+      syncCardStateInDOM(id);
     }
 
     function updateCartUI() {
@@ -1036,7 +1097,7 @@
       cart = cart.filter(item => item !== id);
       saveCart();
       updateCartUI();
-      filterProducts();
+      syncCardStateInDOM(id);
       openCartModal();
       if (cart.length === 0) closeCartModal();
     }
