@@ -581,6 +581,11 @@
       gap: 10px;
     }
 
+    .quick-view-primary-btn {
+      padding: 12px 14px;
+      font-size: 0.85rem;
+    }
+
     .quick-view-secondary-row {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -659,6 +664,7 @@
       font-weight: 600;
       cursor: pointer;
       text-align: center;
+      line-height: 1.3;
     }
 
     .delivery-btn.active {
@@ -784,7 +790,7 @@
         <div id="qvPrice" class="quick-view-price"></div>
       </div>
       <div class="quick-view-actions">
-        <button id="qvCartBtn" class="action-btn" onclick="toggleQuickViewCart()">В корзину</button>
+        <button id="qvCartBtn" class="action-btn quick-view-primary-btn" onclick="toggleQuickViewCart()">В корзину</button>
         <div class="quick-view-secondary-row">
           <button type="button" id="qvPostBtn" class="secondary-sheet-btn" onclick="openQuickViewPost()">Открыть пост ↗</button>
           <button type="button" class="secondary-sheet-btn" onclick="shareQuickViewProduct()">Поделиться</button>
@@ -804,8 +810,8 @@
       <div class="order-options">
         <div class="order-label">Способ получения</div>
         <div class="delivery-switch">
-          <button type="button" class="delivery-btn active" id="deliveryMeetupBtn" onclick="setDeliveryMethod('Встреча в Кишинёве')">Встреча в Кишинёве</button>
-          <button type="button" class="delivery-btn" id="deliveryPostBtn" onclick="setDeliveryMethod('Доставка почтой')">Доставка почтой</button>
+          <button type="button" class="delivery-btn active" id="deliveryMeetupBtn" onclick="setDeliveryMethod('Личная встреча Кишинёв')">Личная встреча Кишинёв</button>
+          <button type="button" class="delivery-btn" id="deliveryPostBtn" onclick="setDeliveryMethod('Доставка почтой по Молдове/ПМР')">Доставка почтой по Молдове/ПМР</button>
         </div>
         <input
           type="text"
@@ -836,8 +842,11 @@
       'XXXL': 8
     };
 
+    const CATALOG_CACHE_KEY = 'shmotshef_catalog_cache_v1';
+
     let allProducts = [];
     let isCatalogLoading = true;
+    let isCatalogReady = false;
 
     let cart = [];
     let favorites = [];
@@ -846,9 +855,27 @@
     let quickViewProductId = null;
     let audioCtx = null;
     let toastTimeoutId = null;
-    let selectedDeliveryMethod = 'Встреча в Кишинёве';
+    let selectedDeliveryMethod = 'Личная встреча Кишинёв';
 
     const CSV_URL = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vQd7Cly6op0lIJW7DB7ari7rIN9OP_Q_wt3xeykDCjahiyIBp4kY6qzsI-zLbcndE6BFzLntFgUWMek/pub?output=csv';
+
+    function escapeHtml(value) {
+      return String(value ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function sanitizePostUrl(rawUrl) {
+      const cleaned = String(rawUrl || '').trim();
+      if (!cleaned || cleaned === '#') return '#';
+      if (/^https?:\/\/(t\.me|telegram\.me)\//i.test(cleaned)) {
+        return cleaned;
+      }
+      return '#';
+    }
 
     function hasActiveFilters() {
       const searchVal = document.getElementById('searchInput')?.value.trim() || '';
@@ -1037,7 +1064,7 @@
 
     function getParsedSizes(sizeStr) {
       if (!sizeStr) return [];
-      return sizeStr.split('/').map(s => s.trim().toUpperCase()).filter(Boolean);
+      return String(sizeStr).split('/').map(s => s.trim().toUpperCase()).filter(Boolean);
     }
 
     function triggerHaptic(type = 'impact', style = 'light') {
@@ -1057,18 +1084,48 @@
       }
     }
 
+    function syncBackButton() {
+      const backBtn = window.Telegram?.WebApp?.BackButton;
+      if (!backBtn) return;
+
+      const isCartOpen = document.getElementById('cartModal')?.classList.contains('open');
+      const isQvOpen = document.getElementById('quickViewModal')?.classList.contains('open');
+
+      try {
+        if (isCartOpen || isQvOpen) {
+          backBtn.show();
+        } else {
+          backBtn.hide();
+        }
+      } catch (e) {}
+    }
+
+    function handleTelegramBackButton() {
+      if (document.getElementById('cartModal')?.classList.contains('open')) {
+        closeCartModalDirect();
+        return;
+      }
+      if (document.getElementById('quickViewModal')?.classList.contains('open')) {
+        closeQuickViewDirect();
+        return;
+      }
+      try {
+        window.Telegram?.WebApp?.close();
+      } catch (e) {}
+    }
+
     function loadStorageData() {
       try {
         const storedFav = localStorage.getItem('shmotshef_favorites');
         if (storedFav) {
           const parsedFav = JSON.parse(storedFav);
-          if (Array.isArray(parsedFav)) favorites = parsedFav.map(String);
+          if (Array.isArray(parsedFav)) favorites = [...new Set(parsedFav.map(String))];
         }
 
         const storedCart = localStorage.getItem('shmotshef_cart');
         if (storedCart) {
           const parsedCart = JSON.parse(storedCart);
-          if (Array.isArray(parsedCart)) cart = parsedCart.map(String);
+          if (Array.isArray(parsedCart)) cart = [...new Set(parsedCart.map(String))];
         }
       } catch (e) {
         console.error("Данные из localStorage не загружены", e);
@@ -1091,6 +1148,31 @@
       }
     }
 
+    function saveCatalogCache(products) {
+      try {
+        localStorage.setItem(CATALOG_CACHE_KEY, JSON.stringify({
+          savedAt: Date.now(),
+          items: products
+        }));
+      } catch (e) {
+        console.warn('Не удалось закэшировать каталог:', e);
+      }
+    }
+
+    function loadCatalogCache() {
+      try {
+        const raw = localStorage.getItem(CATALOG_CACHE_KEY);
+        if (!raw) return null;
+        const parsed = JSON.parse(raw);
+        if (parsed && Array.isArray(parsed.items) && parsed.items.length > 0) {
+          return parsed.items;
+        }
+      } catch (e) {
+        console.warn('Ошибка чтения кэша каталога:', e);
+      }
+      return null;
+    }
+
     function syncStorageWithProducts(products) {
       const validIds = new Set(products.map(p => String(p.id)));
 
@@ -1107,59 +1189,107 @@
       }
     }
 
-    function parseCSVLine(text) {
-      let result = [];
-      let current = '';
-      let inQuotes = false;
-      for (let i = 0; i < text.length; i++) {
-        let char = text[i];
-        if (char === '"') {
-          inQuotes = !inQuotes;
-        } else if (char === ',' && !inQuotes) {
-          result.push(current.trim().replace(/^"|"$/g, '').replace(/\r/g, ''));
-          current = '';
-        } else {
-          current += char;
-        }
-      }
-      result.push(current.trim().replace(/^"|"$/g, '').replace(/\r/g, ''));
-      return result;
-    }
-
     function parseCSV(text) {
       try {
-        const lines = text.trim().split('\n');
-        if (lines.length < 2) return [];
-        const rawHeaders = parseCSVLine(lines[0]).map(h => h.toLowerCase().trim());
+        const cleanText = String(text || '').replace(/^\uFEFF/, '');
+        if (!cleanText.trim()) return [];
 
-        let parsedList = [];
-        for (let i = 1; i < lines.length; i++) {
-          if (!lines[i].trim()) continue;
-          const values = parseCSVLine(lines[i]);
-          if (values.length === 0 || !values.some(v => v)) continue;
+        const rows = [];
+        let row = [];
+        let current = '';
+        let inQuotes = false;
 
-          let obj = {};
-          rawHeaders.forEach((header, index) => {
-            obj[header] = values[index] || '';
-          });
+        for (let i = 0; i < cleanText.length; i++) {
+          const ch = cleanText[i];
+          const next = cleanText[i + 1];
 
-          const rawId = obj.id || obj['айди'] || obj['артикул'] || obj['код'] || String(i);
-          obj.id = String(rawId).trim();
-          obj.title = obj.title || obj['название'] || obj['вещь'] || obj['товар'] || values[0] || '';
-          obj.category = obj.category || obj['категория'] || values[1] || '';
-          obj.size = obj.size || obj['размер'] || values[2] || '';
-          obj.price = obj.price || obj['цена'] || values[3] || '';
-          obj.photo = obj.photo || obj['фото'] || obj['картинка'] || values[4] || '';
-          obj.post_link = obj.post_link || obj['ссылка'] || obj['пост'] || values[5] || '#';
-
-          if (obj.title) {
-            parsedList.push(obj);
+          if (ch === '"') {
+            if (inQuotes && next === '"') {
+              current += '"';
+              i++;
+            } else {
+              inQuotes = !inQuotes;
+            }
+          } else if (ch === ',' && !inQuotes) {
+            row.push(current.trim());
+            current = '';
+          } else if ((ch === '\n' || ch === '\r') && !inQuotes) {
+            if (ch === '\r' && next === '\n') i++;
+            row.push(current.trim());
+            if (row.some(cell => cell !== '')) {
+              rows.push(row);
+            }
+            row = [];
+            current = '';
+          } else {
+            current += ch;
           }
         }
+
+        if (current.length > 0 || row.length > 0) {
+          row.push(current.trim());
+          if (row.some(cell => cell !== '')) {
+            rows.push(row);
+          }
+        }
+
+        if (rows.length < 2) return [];
+
+        const rawHeaders = rows[0].map(h => h.toLowerCase().trim());
+        const parsedList = [];
+
+        for (let r = 1; r < rows.length; r++) {
+          const values = rows[r];
+          const obj = {};
+          rawHeaders.forEach((header, idx) => {
+            obj[header] = values[idx] !== undefined ? values[idx] : '';
+          });
+
+          const rawId = obj.id || obj['айди'] || obj['артикул'] || obj['код'] || String(r);
+          const id = String(rawId).trim();
+          const title = String(obj.title || obj['название'] || obj['вещь'] || obj['товар'] || values[0] || '').trim();
+          if (!title) continue;
+
+          const status = String(obj.status || obj['статус'] || 'available').trim().toLowerCase();
+          if (status === 'sold' || status === 'продано' || status === 'hidden') continue;
+
+          const rawPrice = String(obj.price || obj['цена'] || '0').replace(/[^\d.]/g, '');
+          const priceNum = Number(rawPrice) || 0;
+
+          parsedList.push({
+            id,
+            title,
+            category: String(obj.category || obj['категория'] || values[1] || '').trim(),
+            size: String(obj.size || obj['размер'] || values[2] || '').trim(),
+            price: priceNum,
+            photo: String(obj.photo || obj['фото'] || obj['картинка'] || values[4] || '').trim(),
+            post_link: sanitizePostUrl(obj.post_link || obj['ссылка'] || obj['пост'] || values[5] || '#'),
+            status
+          });
+        }
+
         return parsedList;
       } catch (err) {
         console.error("Ошибка парсинга CSV:", err);
         return [];
+      }
+    }
+
+    async function fetchCatalogWithTimeout(url, timeoutMs = 8000) {
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), timeoutMs);
+      try {
+        const sep = url.includes('?') ? '&' : '?';
+        const response = await fetch(`${url}${sep}t=${Date.now()}`, {
+          signal: controller.signal,
+          cache: 'no-store'
+        });
+        if (!response.ok) {
+          throw new Error(`HTTP ${response.status}`);
+        }
+        return await response.text();
+      } finally {
+        clearTimeout(timer);
       }
     }
 
@@ -1200,14 +1330,15 @@
     }
 
     function syncCardStateInDOM(id) {
+      const strId = String(id);
       const catalogEl = document.getElementById('catalog');
       if (catalogEl) {
-        const safeId = String(id).replace(/"/g, '\\"');
+        const safeId = strId.replace(/"/g, '\\"');
         const card = catalogEl.querySelector(`.product-card[data-product-id="${safeId}"]`);
         if (card) {
-          const isLiked = favorites.includes(id);
-          const inCart = cart.includes(id);
-          const isOpened = openedPostId === id;
+          const isLiked = favorites.includes(strId);
+          const inCart = cart.includes(strId);
+          const isOpened = openedPostId === strId;
 
           const likeBtn = card.querySelector('.like-btn');
           if (likeBtn) {
@@ -1227,7 +1358,7 @@
         }
       }
 
-      if (quickViewProductId === id) {
+      if (quickViewProductId === strId) {
         syncQuickViewState();
       }
     }
@@ -1236,7 +1367,7 @@
       const catalogEl = document.getElementById('catalog');
       if (catalogEl) {
         catalogEl.querySelectorAll('.product-card').forEach(card => {
-          const cardId = card.getAttribute('data-product-id');
+          const cardId = String(card.getAttribute('data-product-id') || '');
           const postLink = card.querySelector('.post-link');
           if (postLink) {
             postLink.innerText = cardId === openedPostId ? 'Открыто ↗' : 'Смотреть пост ↗';
@@ -1327,7 +1458,10 @@
       syncQuickViewState();
 
       const modal = document.getElementById('quickViewModal');
-      if (modal) modal.classList.add('open');
+      if (modal) {
+        modal.classList.add('open');
+        syncBackButton();
+      }
     }
 
     function syncQuickViewState() {
@@ -1355,6 +1489,7 @@
       const modal = document.getElementById('quickViewModal');
       if (modal) modal.classList.remove('open');
       quickViewProductId = null;
+      syncBackButton();
     }
 
     function closeQuickViewDirect() {
@@ -1400,6 +1535,13 @@
       if (!products || products.length === 0) {
         if (currentTab === 'favorites') {
           catalogEl.innerHTML = `<div class="empty-state">Сохраняй сюда вещи, которые понравились чтобы не потерять</div>`;
+        } else if (!isCatalogReady && !isCatalogLoading && allProducts.length === 0) {
+          catalogEl.innerHTML = `
+            <div class="empty-state">
+              <div>Не удалось загрузить каталог. Проверь соединение и попробуй снова.</div>
+              <button type="button" class="reset-filters-btn primary" onclick="retryLoadCatalog()">Обновить каталог</button>
+            </div>
+          `;
         } else if (hasActiveFilters()) {
           catalogEl.innerHTML = `
             <div class="empty-state">
@@ -1413,27 +1555,36 @@
         return;
       }
 
+      const fragment = document.createDocumentFragment();
+
       products.forEach(item => {
-        const inCart = cart.includes(item.id);
-        const isLiked = favorites.includes(item.id);
-        const isOpened = (openedPostId === item.id);
+        const strId = String(item.id);
+        const inCart = cart.includes(strId);
+        const isLiked = favorites.includes(strId);
+        const isOpened = (openedPostId === strId);
 
         const card = document.createElement('div');
         card.className = 'product-card';
-        card.setAttribute('data-product-id', String(item.id));
+        card.setAttribute('data-product-id', strId);
+
+        const safePhoto = escapeHtml(item.photo || '');
+        const safeTitle = escapeHtml(item.title || 'Без названия');
+        const safeSize = escapeHtml(item.size || '');
+        const safePrice = escapeHtml(item.price || '0');
+        const hasLink = item.post_link && item.post_link !== '#';
+        const postLabel = isOpened ? 'Открыто ↗' : 'Смотреть пост ↗';
+
         card.innerHTML = `
-          <div class="image-container" onclick="openQuickView('${item.id}')">
-            <img class="product-image" src="${item.photo || ''}" alt="${item.title || ''}" onerror="this.src='https://via.placeholder.com/300x400?text=No+Photo'">
-            <span class="product-size">${item.size || ''}</span>
-            <button class="like-btn ${isLiked ? 'liked' : ''}" onclick="event.stopPropagation(); toggleFavorite('${item.id}')">♥</button>
+          <div class="image-container">
+            <img class="product-image" src="${safePhoto}" alt="${safeTitle}" loading="lazy" onerror="this.src='https://via.placeholder.com/300x400?text=No+Photo'">
+            ${safeSize ? `<span class="product-size">${safeSize}</span>` : ''}
+            <button type="button" class="like-btn ${isLiked ? 'liked' : ''}" aria-label="В избранное">♥</button>
           </div>
           <div class="product-details">
-            <div class="product-title" onclick="openQuickView('${item.id}')">${item.title || 'Без названия'}</div>
+            <div class="product-title">${safeTitle}</div>
             <div class="product-links">
-              <a class="post-link" onclick="openPostAndClose('${item.id}', '${item.post_link || '#'}', this)">
-                ${isOpened ? 'Открыто ↗' : 'Смотреть пост ↗'}
-              </a>
-              <button type="button" class="share-mini-btn" aria-label="Поделиться" onclick="shareProduct('${item.id}')">
+              <a class="post-link" style="${hasLink ? '' : 'opacity:0.45;pointer-events:none;'}" href="#">${postLabel}</a>
+              <button type="button" class="share-mini-btn" aria-label="Поделиться">
                 <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                   <path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/>
                   <polyline points="16 6 12 2 8 6"/>
@@ -1442,16 +1593,55 @@
               </button>
             </div>
             <div class="product-footer">
-              <div class="product-price">${item.price || '0'} ЛЕЙ</div>
-              <button class="action-btn ${inCart ? 'in-cart' : ''}" onclick="toggleCart('${item.id}')">
-                ${inCart ? 'В корзине ✓' : 'В корзину'}
-              </button>
+              <div class="product-price">${safePrice} ЛЕЙ</div>
+              <button type="button" class="action-btn ${inCart ? 'in-cart' : ''}">${inCart ? 'В корзине ✓' : 'В корзину'}</button>
             </div>
           </div>
         `;
-        catalogEl.appendChild(card);
+        fragment.appendChild(card);
       });
+
+      catalogEl.appendChild(fragment);
     }
+
+    document.getElementById('catalog')?.addEventListener('click', (event) => {
+      const card = event.target.closest('.product-card');
+      if (!card) return;
+      const productId = String(card.getAttribute('data-product-id') || '');
+      if (!productId) return;
+
+      if (event.target.closest('.like-btn')) {
+        event.stopPropagation();
+        toggleFavorite(productId);
+        return;
+      }
+
+      if (event.target.closest('.share-mini-btn')) {
+        event.stopPropagation();
+        shareProduct(productId);
+        return;
+      }
+
+      if (event.target.closest('.post-link')) {
+        event.preventDefault();
+        event.stopPropagation();
+        const product = allProducts.find(p => String(p.id) === productId);
+        if (product) {
+          openPostAndClose(product.id, product.post_link);
+        }
+        return;
+      }
+
+      if (event.target.closest('.action-btn')) {
+        event.stopPropagation();
+        toggleCart(productId);
+        return;
+      }
+
+      if (event.target.closest('.image-container') || event.target.closest('.product-title')) {
+        openQuickView(productId);
+      }
+    });
 
     function populateFilterOptions() {
       try {
@@ -1467,7 +1657,12 @@
         if (catSelect) {
           const currentCat = catSelect.value;
           catSelect.innerHTML = '<option value="all">Все категории</option>';
-          categories.forEach(cat => { catSelect.innerHTML += `<option value="${cat}">${cat}</option>`; });
+          categories.forEach(cat => {
+            const opt = document.createElement('option');
+            opt.value = cat;
+            opt.textContent = cat;
+            catSelect.appendChild(opt);
+          });
           catSelect.value = categories.includes(currentCat) ? currentCat : 'all';
         }
 
@@ -1475,7 +1670,12 @@
         if (sizeSelect) {
           const currentSize = sizeSelect.value;
           sizeSelect.innerHTML = '<option value="all">Все размеры</option>';
-          sizes.forEach(sz => { sizeSelect.innerHTML += `<option value="${sz}">${sz}</option>`; });
+          sizes.forEach(sz => {
+            const opt = document.createElement('option');
+            opt.value = sz;
+            opt.textContent = sz;
+            sizeSelect.appendChild(opt);
+          });
           sizeSelect.value = sizes.includes(currentSize) ? currentSize : 'all';
         }
       } catch (e) {
@@ -1494,7 +1694,7 @@
         let list = [...allProducts];
 
         if (currentTab === 'favorites') {
-          list = list.filter(p => favorites.includes(p.id));
+          list = list.filter(p => favorites.includes(String(p.id)));
         }
 
         if (searchQuery) {
@@ -1536,59 +1736,62 @@
       }, 5000);
     }
 
-    function openPostAndClose(id, url, element) {
-      if (!url || url === '#') return;
+    function openPostAndClose(id, url) {
+      const safeUrl = sanitizePostUrl(url);
+      if (!safeUrl || safeUrl === '#') return;
 
       blurSearchInput();
       playClickSound();
       triggerHaptic('impact', 'light');
 
-      openedPostId = id;
+      openedPostId = String(id);
       syncAllOpenedPostLinksInDOM();
 
       showToast("Для просмотра сверни каталог👆🏻\nПост успешно открыт✅");
 
       if (window.Telegram && window.Telegram.WebApp && window.Telegram.WebApp.openTelegramLink) {
-        window.Telegram.WebApp.openTelegramLink(url);
+        window.Telegram.WebApp.openTelegramLink(safeUrl);
       } else {
-        window.open(url, '_blank');
+        window.open(safeUrl, '_blank');
       }
     }
 
     function toggleFavorite(id) {
+      const strId = String(id);
       blurSearchInput();
       triggerHaptic('impact', 'medium');
 
-      const index = favorites.indexOf(id);
+      const index = favorites.indexOf(strId);
       if (index > -1) {
         favorites.splice(index, 1);
       } else {
-        favorites.push(id);
+        favorites.push(strId);
       }
       saveFavorites();
       updateCounters();
 
       if (currentTab === 'favorites') {
         filterProducts();
-        if (quickViewProductId === id) syncQuickViewState();
+        if (quickViewProductId === strId) syncQuickViewState();
       } else {
-        syncCardStateInDOM(id);
+        syncCardStateInDOM(strId);
       }
     }
 
     function toggleCart(id) {
+      const strId = String(id);
       blurSearchInput();
-      const index = cart.indexOf(id);
+      const index = cart.indexOf(strId);
       if (index > -1) {
         cart.splice(index, 1);
         triggerHaptic('impact', 'light');
       } else {
-        cart.push(id);
+        cart.push(strId);
         triggerHaptic('notification', 'success');
       }
       saveCart();
       updateCartUI();
-      syncCardStateInDOM(id);
+      syncCardStateInDOM(strId);
     }
 
     function updateCartUI() {
@@ -1606,7 +1809,7 @@
 
       let totalSum = 0;
       cart.forEach(id => {
-        const product = allProducts.find(p => p.id === id);
+        const product = allProducts.find(p => String(p.id) === String(id));
         if (product) totalSum += Number(product.price) || 0;
       });
 
@@ -1623,8 +1826,8 @@
       const meetupBtn = document.getElementById('deliveryMeetupBtn');
       const postBtn = document.getElementById('deliveryPostBtn');
 
-      if (meetupBtn) meetupBtn.classList.toggle('active', method === 'Встреча в Кишинёве');
-      if (postBtn) postBtn.classList.toggle('active', method === 'Доставка почтой');
+      if (meetupBtn) meetupBtn.classList.toggle('active', method === 'Личная встреча Кишинёв');
+      if (postBtn) postBtn.classList.toggle('active', method === 'Доставка почтой по Молдове/ПМР');
     }
 
     function openCartModal() {
@@ -1634,7 +1837,7 @@
       listEl.innerHTML = '';
 
       cart.forEach(id => {
-        const product = allProducts.find(p => p.id === id);
+        const product = allProducts.find(p => String(p.id) === String(id));
         if (!product) return;
 
         const row = document.createElement('div');
@@ -1642,21 +1845,25 @@
         row.setAttribute('data-cart-id', String(id));
         row.innerHTML = `
           <div>
-            <div style="font-size:0.85rem; font-weight:500;">${product.title} (${product.size})</div>
-            <div style="font-size:0.8rem; color:#8e8e93;">${product.price} ЛЕЙ</div>
+            <div style="font-size:0.85rem; font-weight:500;">${escapeHtml(product.title)} (${escapeHtml(product.size)})</div>
+            <div style="font-size:0.8rem; color:#8e8e93;">${escapeHtml(product.price)} ЛЕЙ</div>
           </div>
-          <button class="remove-item" onclick="removeFromCart('${id}')">Удалить</button>
+          <button type="button" class="remove-item" onclick="removeFromCart('${escapeHtml(String(id))}')">Удалить</button>
         `;
         listEl.appendChild(row);
       });
 
       const modal = document.getElementById('cartModal');
-      if (modal) modal.classList.add('open');
+      if (modal) {
+        modal.classList.add('open');
+        syncBackButton();
+      }
     }
 
     function closeCartModal() {
       const modal = document.getElementById('cartModal');
       if (modal) modal.classList.remove('open');
+      syncBackButton();
     }
 
     function closeCartModalDirect() {
@@ -1664,13 +1871,14 @@
     }
 
     function removeFromCart(id) {
+      const strId = String(id);
       triggerHaptic('impact', 'light');
-      cart = cart.filter(item => item !== id);
+      cart = cart.filter(item => String(item) !== strId);
       saveCart();
       updateCartUI();
-      syncCardStateInDOM(id);
+      syncCardStateInDOM(strId);
 
-      const safeId = String(id).replace(/"/g, '\\"');
+      const safeId = strId.replace(/"/g, '\\"');
       const row = document.querySelector(`#cartItemsList .cart-item-row[data-cart-id="${safeId}"]`);
       if (row) row.remove();
 
@@ -1687,7 +1895,7 @@
       let totalSum = 0;
 
       cart.forEach((id, index) => {
-        const product = allProducts.find(p => p.id === id);
+        const product = allProducts.find(p => String(p.id) === String(id));
         if (product) {
           orderText += `${index + 1}. ${product.title} (${product.size}) — ${product.price} ЛЕЙ\n`;
           if (includeLinks && product.post_link && product.post_link !== '#') {
@@ -1775,22 +1983,11 @@
       filterProducts();
     }
 
-    // Старт
-    loadStorageData();
-    updateCartUI();
-    updateFilterControlsUI();
-    renderSkeletons(6);
-
-    if (window.Telegram && window.Telegram.WebApp) {
-      try {
-        window.Telegram.WebApp.ready();
-        window.Telegram.WebApp.expand();
-      } catch (e) {}
-    }
-
     function applyLoadedCatalog(parsed) {
       if (!parsed || parsed.length === 0) return;
       allProducts = shuffleArray(parsed);
+      isCatalogReady = true;
+      saveCatalogCache(allProducts);
       syncStorageWithProducts(allProducts);
       isCatalogLoading = false;
       populateFilterOptions();
@@ -1798,33 +1995,77 @@
       updateCartUI();
     }
 
-    if (PREVIEW_SKELETONS) {
-      // Режим просмотра скелетонов: держим скелетоны подольше, чтобы оценить вид
-      setTimeout(() => {
-        fetch(CSV_URL + '&t=' + Date.now())
-          .then(response => response.text())
+    function loadCatalog() {
+      isCatalogLoading = true;
+      renderSkeletons(6);
+
+      const runFetch = () => {
+        fetchCatalogWithTimeout(CSV_URL, 8000)
           .then(text => {
             const parsed = parseCSV(text);
-            applyLoadedCatalog(parsed);
+            if (parsed.length > 0) {
+              applyLoadedCatalog(parsed);
+            } else {
+              const cached = loadCatalogCache();
+              if (cached) {
+                allProducts = cached;
+                isCatalogReady = true;
+                syncStorageWithProducts(allProducts);
+                populateFilterOptions();
+              }
+              isCatalogLoading = false;
+              filterProducts();
+              updateCartUI();
+            }
           })
-          .catch(() => {
+          .catch(err => {
+            console.error('Ошибка загрузки таблицы', err);
+            const cached = loadCatalogCache();
+            if (cached) {
+              allProducts = cached;
+              isCatalogReady = true;
+              syncStorageWithProducts(allProducts);
+              populateFilterOptions();
+            }
             isCatalogLoading = false;
             filterProducts();
+            updateCartUI();
           });
-      }, 3500);
-    } else {
-      fetch(CSV_URL + '&t=' + Date.now())
-        .then(response => response.text())
-        .then(text => {
-          const parsed = parseCSV(text);
-          applyLoadedCatalog(parsed);
-        })
-        .catch(err => {
-          console.error('Ошибка загрузки таблицы', err);
-          isCatalogLoading = false;
-          filterProducts();
-        });
+      };
+
+      if (PREVIEW_SKELETONS) {
+        setTimeout(runFetch, 3500);
+      } else {
+        runFetch();
+      }
     }
+
+    function retryLoadCatalog() {
+      triggerHaptic('impact', 'light');
+      loadCatalog();
+    }
+
+    // Старт
+    loadStorageData();
+    const initialCached = loadCatalogCache();
+    if (initialCached) {
+      allProducts = initialCached;
+      isCatalogReady = true;
+      populateFilterOptions();
+    }
+    updateCartUI();
+    updateFilterControlsUI();
+
+    if (window.Telegram && window.Telegram.WebApp) {
+      try {
+        window.Telegram.WebApp.ready();
+        window.Telegram.WebApp.expand();
+        window.Telegram.WebApp.BackButton?.onClick(handleTelegramBackButton);
+      } catch (e) {}
+    }
+
+    syncBackButton();
+    loadCatalog();
   </script>
 </body>
 </html>
