@@ -7,17 +7,11 @@
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <style>
     :root {
-      --bg-color: #0b0a0c;
-      --card-bg: #151316;
-      --elevated-bg: #1d191e;
-      --accent-color: #8f2d3c;
-      --accent-hover: #a53647;
-      --accent-text: #ffffff;
-      --accent-title: #e39aa5;
-      --accent-soft: rgba(143, 45, 60, 0.18);
-      --accent-border: rgba(196, 86, 103, 0.42);
+      --bg-color: #0b0b0c;
+      --card-bg: #141416;
+      --accent-color: #f3f3f3;
       --text-main: #ffffff;
-      --text-muted: #96929a;
+      --text-muted: #8e8e93;
       --border-color: rgba(255, 255, 255, 0.08);
       --safe-bottom: env(safe-area-inset-bottom, 0px);
       --safe-top: env(safe-area-inset-top, 0px);
@@ -33,7 +27,6 @@
 
     body {
       background-color: var(--bg-color);
-      background-image: radial-gradient(circle at 50% -8%, rgba(143, 45, 60, 0.16), transparent 54%);
       color: var(--text-main);
       padding: calc(16px + var(--safe-top)) 16px calc(108px + var(--safe-bottom));
     }
@@ -43,29 +36,24 @@
     }
 
     header {
-      margin-bottom: 18px;
+      margin-bottom: 20px;
       text-align: center;
-      padding: 14px 12px;
-      border-radius: 16px;
-      background: linear-gradient(180deg, rgba(143, 45, 60, 0.12) 0%, rgba(255, 255, 255, 0.015) 100%);
-      border: 1px solid rgba(196, 86, 103, 0.28);
+      padding-top: 8px;
     }
 
     header h1 {
       font-size: 1.25rem;
-      font-weight: 700;
-      letter-spacing: 0.16em;
+      font-weight: 600;
+      letter-spacing: 0.15em;
       text-transform: uppercase;
-      color: var(--text-main);
     }
 
     header p {
-      font-size: 0.72rem;
-      color: var(--accent-title);
+      font-size: 0.75rem;
+      color: var(--text-muted);
       margin-top: 6px;
-      letter-spacing: 0.12em;
+      letter-spacing: 0.05em;
       text-transform: uppercase;
-      font-weight: 600;
     }
 
     .toast-banner {
@@ -73,11 +61,11 @@
       top: calc(16px + var(--safe-top));
       left: 16px;
       right: 16px;
-      background-color: #21171a;
+      background-color: #1f1f23;
       color: #ffffff;
       padding: 14px 16px;
       border-radius: 14px;
-      border: 1px solid var(--accent-border);
+      border: 1px solid rgba(255, 255, 255, 0.2);
       font-size: 0.82rem;
       font-weight: 500;
       line-height: 1.45;
@@ -85,7 +73,7 @@
       text-align: center;
       z-index: 999;
       display: none;
-      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.65);
+      box-shadow: 0 8px 24px rgba(0,0,0,0.6);
     }
 
     .nav-tabs {
@@ -114,9 +102,8 @@
 
     .tab-btn.active {
       background-color: var(--accent-color);
-      color: var(--accent-text);
-      border-color: var(--accent-border);
-      box-shadow: 0 4px 16px rgba(143, 45, 60, 0.34);
+      color: var(--bg-color);
+      border-color: var(--accent-color);
     }
 
     .search-bar {
@@ -133,12 +120,6 @@
       border-radius: 12px;
       font-size: 0.85rem;
       outline: none;
-      transition: border-color 0.2s ease, background-color 0.2s ease;
-    }
-
-    .search-input:focus {
-      border-color: var(--accent-border);
-      background-color: var(--elevated-bg);
     }
 
     .clear-search-btn {
@@ -162,6 +143,44 @@
 
     .clear-search-btn.visible {
       display: flex;
+    }
+
+    /* Быстрые чипсы категорий */
+    .category-chips-wrap {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+      margin-bottom: 12px;
+      scrollbar-width: none;
+      -ms-overflow-style: none;
+    }
+
+    .category-chips-wrap::-webkit-scrollbar {
+      display: none;
+    }
+
+    .category-chip {
+      flex-shrink: 0;
+      padding: 7px 13px;
+      border-radius: 999px;
+      background-color: var(--card-bg);
+      border: 1px solid var(--border-color);
+      color: var(--text-muted);
+      font-size: 0.76rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease, transform 0.14s ease;
+    }
+
+    .category-chip:active {
+      transform: scale(0.95);
+    }
+
+    .category-chip.active {
+      background-color: var(--accent-color);
+      color: var(--bg-color);
+      border-color: var(--accent-color);
     }
 
     .filters-section {
@@ -201,9 +220,8 @@
     }
 
     .sort-price-btn.sorted {
-      background-color: var(--accent-soft);
-      color: var(--accent-title);
-      border-color: var(--accent-border);
+      background-color: rgba(255, 255, 255, 0.14);
+      border-color: rgba(255, 255, 255, 0.28);
     }
 
     .reset-filters-bar {
@@ -220,7 +238,7 @@
 
     .active-filters-label {
       font-size: 0.75rem;
-      color: var(--accent-title);
+      color: var(--text-muted);
     }
 
     .reset-filters-btn {
@@ -237,8 +255,8 @@
 
     .reset-filters-btn.primary {
       background-color: var(--accent-color);
-      color: var(--accent-text);
-      border-color: var(--accent-border);
+      color: var(--bg-color);
+      border-color: var(--accent-color);
       padding: 10px 18px;
       font-size: 0.8rem;
       margin-top: 14px;
@@ -249,8 +267,8 @@
       display: none;
       flex-direction: column;
       gap: 10px;
-      background: linear-gradient(145deg, #1d1518 0%, #151316 100%);
-      border: 1px solid var(--accent-border);
+      background-color: #16161a;
+      border: 1px solid rgba(255, 255, 255, 0.14);
       border-radius: 16px;
       padding: 14px;
       margin-bottom: 14px;
@@ -263,7 +281,6 @@
     .fav-reminder-title {
       font-size: 0.85rem;
       font-weight: 600;
-      color: var(--accent-title);
       line-height: 1.35;
     }
 
@@ -287,7 +304,7 @@
       font-weight: 700;
       cursor: pointer;
       border: 1px solid var(--border-color);
-      background-color: var(--elevated-bg);
+      background-color: #1f1f24;
       color: var(--text-main);
       text-align: center;
       transition: transform 0.14s ease, background-color 0.2s ease;
@@ -299,8 +316,8 @@
 
     .fav-reminder-btn.primary {
       background-color: var(--accent-color);
-      color: var(--accent-text);
-      border-color: var(--accent-border);
+      color: var(--bg-color);
+      border-color: var(--accent-color);
     }
 
     .catalog-grid {
@@ -328,7 +345,7 @@
     .skeleton-box {
       position: relative;
       overflow: hidden;
-      background-color: #1d191e;
+      background-color: #1b1b1f;
     }
 
     .skeleton-box::after {
@@ -341,7 +358,7 @@
       background: linear-gradient(
         90deg,
         transparent,
-        rgba(196, 86, 103, 0.1),
+        rgba(255, 255, 255, 0.06),
         transparent
       );
       animation: shimmer 1.35s infinite;
@@ -394,19 +411,14 @@
     }
 
     .product-card {
-      background: linear-gradient(180deg, #171418 0%, #121013 100%);
+      background-color: var(--card-bg);
       border: 1px solid var(--border-color);
       border-radius: 16px;
       overflow: hidden;
       display: flex;
       flex-direction: column;
       position: relative;
-      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.32);
       transition: border-color 0.2s ease, transform 0.16s ease;
-    }
-
-    .product-card:hover {
-      border-color: var(--accent-border);
     }
 
     .product-card:active {
@@ -417,7 +429,7 @@
       position: relative;
       width: 100%;
       aspect-ratio: 3 / 4;
-      background-color: #1b181d;
+      background-color: #1a1a1c;
       overflow: hidden;
       cursor: pointer;
     }
@@ -432,11 +444,10 @@
       position: absolute;
       top: 10px;
       left: 10px;
-      background: rgba(24, 14, 17, 0.84);
-      border: 1px solid var(--accent-border);
-      color: var(--accent-title);
+      background: rgba(0, 0, 0, 0.65);
+      color: #ffffff;
       font-size: 0.7rem;
-      font-weight: 700;
+      font-weight: 600;
       padding: 4px 8px;
       border-radius: 6px;
     }
@@ -445,8 +456,8 @@
       position: absolute;
       top: 10px;
       right: 10px;
-      background: rgba(18, 15, 19, 0.76);
-      border: 1px solid rgba(255, 255, 255, 0.14);
+      background: rgba(0, 0, 0, 0.65);
+      border: 1px solid rgba(255, 255, 255, 0.12);
       border-radius: 50%;
       width: 32px;
       height: 32px;
@@ -481,12 +492,10 @@
     }
 
     .product-title {
-      font-size: 0.87rem;
-      font-weight: 600;
-      color: var(--accent-title);
-      line-height: 1.32;
+      font-size: 0.85rem;
+      font-weight: 500;
+      line-height: 1.3;
       cursor: pointer;
-      letter-spacing: 0.01em;
     }
 
     .product-links {
@@ -498,15 +507,11 @@
 
     .post-link {
       color: var(--text-muted);
-      font-size: 0.74rem;
+      font-size: 0.75rem;
       text-decoration: underline;
       cursor: pointer;
       display: inline-block;
-      transition: color 0.2s, opacity 0.2s;
-    }
-
-    .post-link:hover {
-      color: var(--accent-title);
+      transition: opacity 0.2s;
     }
 
     .share-mini-btn {
@@ -521,12 +526,7 @@
       justify-content: center;
       cursor: pointer;
       flex-shrink: 0;
-      transition: transform 0.14s ease, background-color 0.2s ease, color 0.2s ease;
-    }
-
-    .share-mini-btn:hover {
-      color: var(--accent-title);
-      border-color: var(--accent-border);
+      transition: transform 0.14s ease, background-color 0.2s ease;
     }
 
     .share-mini-btn:active {
@@ -541,9 +541,8 @@
     }
 
     .product-price {
-      font-size: 0.96rem;
-      font-weight: 700;
-      color: var(--text-main);
+      font-size: 0.95rem;
+      font-weight: 600;
     }
 
     .action-btn {
@@ -554,12 +553,11 @@
       font-weight: 600;
       font-size: 0.75rem;
       text-transform: uppercase;
-      letter-spacing: 0.03em;
       cursor: pointer;
-      background-color: rgba(255, 255, 255, 0.07);
+      background-color: rgba(255, 255, 255, 0.08);
       color: var(--text-main);
       border: 1px solid var(--border-color);
-      transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease, transform 0.16s cubic-bezier(0.34, 1.56, 0.64, 1);
+      transition: background-color 0.2s ease, color 0.2s ease, transform 0.16s cubic-bezier(0.34, 1.56, 0.64, 1);
     }
 
     .action-btn:active {
@@ -572,9 +570,7 @@
 
     .action-btn.in-cart {
       background-color: var(--accent-color);
-      color: var(--accent-text);
-      border-color: var(--accent-border);
-      font-weight: 700;
+      color: #0b0b0c;
     }
 
     .scroll-top-btn {
@@ -584,9 +580,9 @@
       width: 42px;
       height: 42px;
       border-radius: 50%;
-      background-color: #21171a;
-      color: var(--accent-title);
-      border: 1px solid var(--accent-border);
+      background-color: #1f1f23;
+      color: var(--text-main);
+      border: 1px solid rgba(255, 255, 255, 0.18);
       font-size: 1rem;
       font-weight: 700;
       display: none;
@@ -594,7 +590,7 @@
       justify-content: center;
       cursor: pointer;
       z-index: 95;
-      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.55);
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.5);
       transition: bottom 0.22s ease, transform 0.16s ease;
     }
 
@@ -615,8 +611,8 @@
       bottom: calc(16px + var(--safe-bottom));
       left: 16px;
       right: 16px;
-      background-color: #1e1518;
-      border: 1px solid var(--accent-border);
+      background-color: #1f1f23;
+      border: 1px solid rgba(255, 255, 255, 0.15);
       border-radius: 16px;
       padding: 14px 20px;
       display: none;
@@ -624,7 +620,7 @@
       align-items: center;
       z-index: 100;
       cursor: pointer;
-      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.65);
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.55);
       transition: transform 0.16s ease;
     }
 
@@ -649,12 +645,11 @@
     .cart-total {
       font-size: 1rem;
       font-weight: 700;
-      color: var(--accent-title);
     }
 
     .cart-action-text {
       background-color: var(--accent-color);
-      color: var(--accent-text);
+      color: #0b0b0c;
       padding: 8px 16px;
       border-radius: 10px;
       font-size: 0.8rem;
@@ -684,8 +679,7 @@
     }
 
     .modal-content {
-      background-color: #151316;
-      border-top: 1px solid var(--accent-border);
+      background-color: #141416;
       width: 100%;
       max-height: 88vh;
       border-top-left-radius: 24px;
@@ -711,9 +705,8 @@
     }
 
     .modal-title {
-      font-size: 1.08rem;
+      font-size: 1.05rem;
       font-weight: 600;
-      color: var(--accent-title);
       line-height: 1.3;
     }
 
@@ -734,8 +727,7 @@
       width: 100%;
       max-height: 52vh;
       aspect-ratio: 3 / 4;
-      background-color: #1b181d;
-      border: 1px solid var(--border-color);
+      background-color: #1a1a1c;
       border-radius: 16px;
       overflow: hidden;
       margin-bottom: 14px;
@@ -762,9 +754,8 @@
     }
 
     .quick-view-price {
-      font-size: 1.08rem;
+      font-size: 1.05rem;
       font-weight: 700;
-      color: var(--accent-title);
       white-space: nowrap;
     }
 
@@ -788,7 +779,7 @@
 
     .secondary-sheet-btn {
       padding: 11px 12px;
-      background-color: var(--elevated-bg);
+      background-color: #1a1a1c;
       color: var(--text-main);
       border: 1px solid var(--border-color);
       border-radius: 12px;
@@ -800,7 +791,7 @@
       align-items: center;
       justify-content: center;
       gap: 6px;
-      transition: transform 0.14s ease, background-color 0.2s ease, border-color 0.2s ease;
+      transition: transform 0.14s ease, background-color 0.2s ease;
     }
 
     .secondary-sheet-btn:active {
@@ -820,7 +811,7 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
-      background-color: var(--elevated-bg);
+      background-color: #1a1a1c;
       padding: 10px 14px;
       border-radius: 12px;
       border: 1px solid var(--border-color);
@@ -855,7 +846,7 @@
 
     .delivery-btn {
       padding: 10px;
-      background-color: var(--elevated-bg);
+      background-color: #1a1a1c;
       color: var(--text-muted);
       border: 1px solid var(--border-color);
       border-radius: 10px;
@@ -873,23 +864,19 @@
 
     .delivery-btn.active {
       background-color: var(--accent-color);
-      color: var(--accent-text);
-      border-color: var(--accent-border);
+      color: #0b0b0c;
+      border-color: var(--accent-color);
     }
 
     .order-comment-input {
       width: 100%;
       padding: 11px 13px;
-      background-color: var(--elevated-bg);
+      background-color: #1a1a1c;
       color: var(--text-main);
       border: 1px solid var(--border-color);
       border-radius: 12px;
       font-size: 0.83rem;
       outline: none;
-    }
-
-    .order-comment-input:focus {
-      border-color: var(--accent-border);
     }
 
     .checkout-btn {
@@ -954,9 +941,11 @@
     </form>
   </div>
 
+  <div id="categoryChipsWrap" class="category-chips-wrap" aria-label="Быстрые категории"></div>
+
   <div class="filters-section" id="filtersContainer">
     <div class="filter-group">
-      <select id="categoryFilter" class="filter-select" onchange="blurSearchInput(); filterProducts()">
+      <select id="categoryFilter" class="filter-select" onchange="blurSearchInput(); syncCategoryChipsUI(); filterProducts()">
         <option value="all">Все категории</option>
       </select>
     </div>
@@ -1016,7 +1005,10 @@
         <button id="qvCartBtn" class="action-btn quick-view-primary-btn" onclick="toggleQuickViewCart()">В корзину</button>
         <div class="quick-view-secondary-row">
           <button type="button" id="qvPostBtn" class="secondary-sheet-btn" onclick="openQuickViewPost()">Открыть пост ↗</button>
-          <button type="button" class="secondary-sheet-btn" onclick="shareQuickViewProduct()">Поделиться</button>
+          <button type="button" class="secondary-sheet-btn" onclick="shareQuickViewProduct()">
+            <span id="qvShareIcon"></span>
+            <span>Поделиться</span>
+          </button>
         </div>
       </div>
     </div>
@@ -1070,9 +1062,8 @@
     const SORT_MODES = ['shuffle', 'asc', 'desc'];
 
     const PAPER_PLANE_SVG = `
-      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-        <line x1="22" y1="2" x2="11" y2="13"></line>
-        <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+        <path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"></path>
       </svg>
     `;
 
@@ -1280,6 +1271,7 @@
     function resetAllFilters() {
       triggerHaptic('impact', 'light');
       resetFilters();
+      syncCategoryChipsUI();
       updateFilterControlsUI();
       filterProducts();
       trackCatalogEvent('reset_filters');
@@ -2072,6 +2064,58 @@
       }
     });
 
+    function syncCategoryChipsUI() {
+      const currentCat = document.getElementById('categoryFilter')?.value || 'all';
+      const chipsWrap = document.getElementById('categoryChipsWrap');
+      if (!chipsWrap) return;
+
+      chipsWrap.querySelectorAll('.category-chip').forEach(chip => {
+        const val = chip.getAttribute('data-category');
+        chip.classList.toggle('active', val === currentCat);
+      });
+    }
+
+    function renderCategoryChips(categories) {
+      const chipsWrap = document.getElementById('categoryChipsWrap');
+      if (!chipsWrap) return;
+
+      chipsWrap.innerHTML = '';
+      if (!categories || categories.length === 0) return;
+
+      const allChip = document.createElement('button');
+      allChip.type = 'button';
+      allChip.className = 'category-chip';
+      allChip.setAttribute('data-category', 'all');
+      allChip.textContent = 'Все';
+      chipsWrap.appendChild(allChip);
+
+      categories.forEach(cat => {
+        const chip = document.createElement('button');
+        chip.type = 'button';
+        chip.className = 'category-chip';
+        chip.setAttribute('data-category', cat);
+        chip.textContent = cat;
+        chipsWrap.appendChild(chip);
+      });
+
+      syncCategoryChipsUI();
+    }
+
+    document.getElementById('categoryChipsWrap')?.addEventListener('click', (event) => {
+      const chip = event.target.closest('.category-chip');
+      if (!chip) return;
+      const catVal = chip.getAttribute('data-category') || 'all';
+      const catSelect = document.getElementById('categoryFilter');
+      if (!catSelect) return;
+
+      blurSearchInput();
+      triggerHaptic('selection');
+      catSelect.value = catSelect.value === catVal && catVal !== 'all' ? 'all' : catVal;
+      syncCategoryChipsUI();
+      filterProducts();
+      trackCatalogEvent('select_category_chip', { category: catSelect.value });
+    });
+
     function populateFilterOptions() {
       try {
         const categories = [...new Set(allProducts.map(p => p.category).filter(Boolean))];
@@ -2094,6 +2138,8 @@
           });
           catSelect.value = categories.includes(currentCat) ? currentCat : 'all';
         }
+
+        renderCategoryChips(categories);
 
         const sizeSelect = document.getElementById('sizeFilter');
         if (sizeSelect) {
@@ -2268,8 +2314,8 @@
         row.setAttribute('data-cart-id', String(id));
         row.innerHTML = `
           <div>
-            <div style="font-size:0.85rem; font-weight:600; color:var(--accent-title);">${escapeHtml(product.title)} (${escapeHtml(product.size)})</div>
-            <div style="font-size:0.8rem; color:var(--text-muted);">${escapeHtml(product.price)} ЛЕЙ</div>
+            <div style="font-size:0.85rem; font-weight:500;">${escapeHtml(product.title)} (${escapeHtml(product.size)})</div>
+            <div style="font-size:0.8rem; color:#8e8e93;">${escapeHtml(product.price)} ЛЕЙ</div>
           </div>
           <button type="button" class="remove-item" onclick="removeFromCart('${escapeHtml(String(id))}')">Удалить</button>
         `;
@@ -2401,16 +2447,20 @@
       document.getElementById('tabFavorites').classList.toggle('active', tab === 'favorites');
 
       const searchBar = document.getElementById('searchBarContainer');
+      const chipsWrap = document.getElementById('categoryChipsWrap');
       const filters = document.getElementById('filtersContainer');
 
       if (tab === 'favorites') {
         if (searchBar) searchBar.style.display = 'none';
+        if (chipsWrap) chipsWrap.style.display = 'none';
         if (filters) filters.style.display = 'none';
       } else {
         if (searchBar) searchBar.style.display = 'block';
+        if (chipsWrap) chipsWrap.style.display = 'flex';
         if (filters) filters.style.display = 'grid';
       }
 
+      syncCategoryChipsUI();
       updateFilterControlsUI();
       updateFavoritesReminderUI();
       filterProducts();
@@ -2482,6 +2532,9 @@
     }
 
     // Старт
+    const qvShareIconEl = document.getElementById('qvShareIcon');
+    if (qvShareIconEl) qvShareIconEl.innerHTML = PAPER_PLANE_SVG;
+
     loadStorageData();
     const initialCached = loadCatalogCache();
     if (initialCached) {
