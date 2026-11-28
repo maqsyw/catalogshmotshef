@@ -7,17 +7,17 @@
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <style>
     :root {
-      --bg-color: #0b0b0d;
-      --card-bg: #141417;
-      --elevated-bg: #1b1b20;
-      --accent-color: #dfc088;
-      --accent-hover: #ebd09e;
-      --accent-text: #12100c;
-      --accent-title: #edd5a6;
-      --accent-soft: rgba(223, 192, 136, 0.12);
-      --accent-border: rgba(223, 192, 136, 0.34);
+      --bg-color: #0b0a0c;
+      --card-bg: #151316;
+      --elevated-bg: #1d191e;
+      --accent-color: #8f2d3c;
+      --accent-hover: #a53647;
+      --accent-text: #ffffff;
+      --accent-title: #e39aa5;
+      --accent-soft: rgba(143, 45, 60, 0.18);
+      --accent-border: rgba(196, 86, 103, 0.42);
       --text-main: #ffffff;
-      --text-muted: #94949c;
+      --text-muted: #96929a;
       --border-color: rgba(255, 255, 255, 0.08);
       --safe-bottom: env(safe-area-inset-bottom, 0px);
       --safe-top: env(safe-area-inset-top, 0px);
@@ -33,7 +33,7 @@
 
     body {
       background-color: var(--bg-color);
-      background-image: radial-gradient(circle at 50% -8%, rgba(223, 192, 136, 0.09), transparent 52%);
+      background-image: radial-gradient(circle at 50% -8%, rgba(143, 45, 60, 0.16), transparent 54%);
       color: var(--text-main);
       padding: calc(16px + var(--safe-top)) 16px calc(108px + var(--safe-bottom));
     }
@@ -47,8 +47,8 @@
       text-align: center;
       padding: 14px 12px;
       border-radius: 16px;
-      background: linear-gradient(180deg, rgba(223, 192, 136, 0.06) 0%, rgba(255, 255, 255, 0.015) 100%);
-      border: 1px solid rgba(223, 192, 136, 0.18);
+      background: linear-gradient(180deg, rgba(143, 45, 60, 0.12) 0%, rgba(255, 255, 255, 0.015) 100%);
+      border: 1px solid rgba(196, 86, 103, 0.28);
     }
 
     header h1 {
@@ -61,7 +61,7 @@
 
     header p {
       font-size: 0.72rem;
-      color: var(--accent-color);
+      color: var(--accent-title);
       margin-top: 6px;
       letter-spacing: 0.12em;
       text-transform: uppercase;
@@ -73,7 +73,7 @@
       top: calc(16px + var(--safe-top));
       left: 16px;
       right: 16px;
-      background-color: #1e1d1a;
+      background-color: #21171a;
       color: #ffffff;
       padding: 14px 16px;
       border-radius: 14px;
@@ -115,8 +115,8 @@
     .tab-btn.active {
       background-color: var(--accent-color);
       color: var(--accent-text);
-      border-color: var(--accent-color);
-      box-shadow: 0 4px 14px rgba(223, 192, 136, 0.22);
+      border-color: var(--accent-border);
+      box-shadow: 0 4px 16px rgba(143, 45, 60, 0.34);
     }
 
     .search-bar {
@@ -202,7 +202,7 @@
 
     .sort-price-btn.sorted {
       background-color: var(--accent-soft);
-      color: var(--accent-color);
+      color: var(--accent-title);
       border-color: var(--accent-border);
     }
 
@@ -220,7 +220,7 @@
 
     .active-filters-label {
       font-size: 0.75rem;
-      color: var(--accent-color);
+      color: var(--accent-title);
     }
 
     .reset-filters-btn {
@@ -238,7 +238,7 @@
     .reset-filters-btn.primary {
       background-color: var(--accent-color);
       color: var(--accent-text);
-      border-color: var(--accent-color);
+      border-color: var(--accent-border);
       padding: 10px 18px;
       font-size: 0.8rem;
       margin-top: 14px;
@@ -249,7 +249,7 @@
       display: none;
       flex-direction: column;
       gap: 10px;
-      background: linear-gradient(145deg, #181715 0%, #141417 100%);
+      background: linear-gradient(145deg, #1d1518 0%, #151316 100%);
       border: 1px solid var(--accent-border);
       border-radius: 16px;
       padding: 14px;
@@ -300,7 +300,7 @@
     .fav-reminder-btn.primary {
       background-color: var(--accent-color);
       color: var(--accent-text);
-      border-color: var(--accent-color);
+      border-color: var(--accent-border);
     }
 
     .catalog-grid {
@@ -328,7 +328,7 @@
     .skeleton-box {
       position: relative;
       overflow: hidden;
-      background-color: #1b1b20;
+      background-color: #1d191e;
     }
 
     .skeleton-box::after {
@@ -341,7 +341,7 @@
       background: linear-gradient(
         90deg,
         transparent,
-        rgba(223, 192, 136, 0.08),
+        rgba(196, 86, 103, 0.1),
         transparent
       );
       animation: shimmer 1.35s infinite;
@@ -394,14 +394,14 @@
     }
 
     .product-card {
-      background: linear-gradient(180deg, #16161a 0%, #121215 100%);
+      background: linear-gradient(180deg, #171418 0%, #121013 100%);
       border: 1px solid var(--border-color);
       border-radius: 16px;
       overflow: hidden;
       display: flex;
       flex-direction: column;
       position: relative;
-      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.28);
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.32);
       transition: border-color 0.2s ease, transform 0.16s ease;
     }
 
@@ -417,7 +417,7 @@
       position: relative;
       width: 100%;
       aspect-ratio: 3 / 4;
-      background-color: #1a1a1f;
+      background-color: #1b181d;
       overflow: hidden;
       cursor: pointer;
     }
@@ -432,8 +432,8 @@
       position: absolute;
       top: 10px;
       left: 10px;
-      background: rgba(14, 13, 11, 0.78);
-      border: 1px solid rgba(223, 192, 136, 0.28);
+      background: rgba(24, 14, 17, 0.84);
+      border: 1px solid var(--accent-border);
       color: var(--accent-title);
       font-size: 0.7rem;
       font-weight: 700;
@@ -445,7 +445,7 @@
       position: absolute;
       top: 10px;
       right: 10px;
-      background: rgba(14, 13, 11, 0.72);
+      background: rgba(18, 15, 19, 0.76);
       border: 1px solid rgba(255, 255, 255, 0.14);
       border-radius: 50%;
       width: 32px;
@@ -506,7 +506,7 @@
     }
 
     .post-link:hover {
-      color: var(--accent-color);
+      color: var(--accent-title);
     }
 
     .share-mini-btn {
@@ -525,7 +525,7 @@
     }
 
     .share-mini-btn:hover {
-      color: var(--accent-color);
+      color: var(--accent-title);
       border-color: var(--accent-border);
     }
 
@@ -573,7 +573,7 @@
     .action-btn.in-cart {
       background-color: var(--accent-color);
       color: var(--accent-text);
-      border-color: var(--accent-color);
+      border-color: var(--accent-border);
       font-weight: 700;
     }
 
@@ -584,8 +584,8 @@
       width: 42px;
       height: 42px;
       border-radius: 50%;
-      background-color: #1d1c19;
-      color: var(--accent-color);
+      background-color: #21171a;
+      color: var(--accent-title);
       border: 1px solid var(--accent-border);
       font-size: 1rem;
       font-weight: 700;
@@ -615,7 +615,7 @@
       bottom: calc(16px + var(--safe-bottom));
       left: 16px;
       right: 16px;
-      background-color: #1b1a17;
+      background-color: #1e1518;
       border: 1px solid var(--accent-border);
       border-radius: 16px;
       padding: 14px 20px;
@@ -684,7 +684,7 @@
     }
 
     .modal-content {
-      background-color: #141417;
+      background-color: #151316;
       border-top: 1px solid var(--accent-border);
       width: 100%;
       max-height: 88vh;
@@ -734,7 +734,7 @@
       width: 100%;
       max-height: 52vh;
       aspect-ratio: 3 / 4;
-      background-color: #1a1a1f;
+      background-color: #1b181d;
       border: 1px solid var(--border-color);
       border-radius: 16px;
       overflow: hidden;
@@ -764,7 +764,7 @@
     .quick-view-price {
       font-size: 1.08rem;
       font-weight: 700;
-      color: var(--accent-color);
+      color: var(--accent-title);
       white-space: nowrap;
     }
 
@@ -874,7 +874,7 @@
     .delivery-btn.active {
       background-color: var(--accent-color);
       color: var(--accent-text);
-      border-color: var(--accent-color);
+      border-color: var(--accent-border);
     }
 
     .order-comment-input {
