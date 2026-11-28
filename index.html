@@ -7,17 +7,11 @@
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <style>
     :root {
-      --bg-color: #0b0b0d;
-      --card-bg: #141417;
-      --elevated-bg: #1b1b20;
-      --accent-color: #dfc088;
-      --accent-hover: #ebd09e;
-      --accent-text: #12100c;
-      --accent-title: #edd5a6;
-      --accent-soft: rgba(223, 192, 136, 0.12);
-      --accent-border: rgba(223, 192, 136, 0.34);
+      --bg-color: #0b0b0c;
+      --card-bg: #141416;
+      --accent-color: #f3f3f3;
       --text-main: #ffffff;
-      --text-muted: #94949c;
+      --text-muted: #8e8e93;
       --border-color: rgba(255, 255, 255, 0.08);
       --safe-bottom: env(safe-area-inset-bottom, 0px);
       --safe-top: env(safe-area-inset-top, 0px);
@@ -33,7 +27,6 @@
 
     body {
       background-color: var(--bg-color);
-      background-image: radial-gradient(circle at 50% -8%, rgba(223, 192, 136, 0.09), transparent 52%);
       color: var(--text-main);
       padding: calc(16px + var(--safe-top)) 16px calc(108px + var(--safe-bottom));
     }
@@ -43,29 +36,24 @@
     }
 
     header {
-      margin-bottom: 18px;
+      margin-bottom: 20px;
       text-align: center;
-      padding: 14px 12px;
-      border-radius: 16px;
-      background: linear-gradient(180deg, rgba(223, 192, 136, 0.06) 0%, rgba(255, 255, 255, 0.015) 100%);
-      border: 1px solid rgba(223, 192, 136, 0.18);
+      padding-top: 8px;
     }
 
     header h1 {
       font-size: 1.25rem;
-      font-weight: 700;
-      letter-spacing: 0.16em;
+      font-weight: 600;
+      letter-spacing: 0.15em;
       text-transform: uppercase;
-      color: var(--text-main);
     }
 
     header p {
-      font-size: 0.72rem;
-      color: var(--accent-color);
+      font-size: 0.75rem;
+      color: var(--text-muted);
       margin-top: 6px;
-      letter-spacing: 0.12em;
+      letter-spacing: 0.05em;
       text-transform: uppercase;
-      font-weight: 600;
     }
 
     .toast-banner {
@@ -73,11 +61,11 @@
       top: calc(16px + var(--safe-top));
       left: 16px;
       right: 16px;
-      background-color: #1e1d1a;
+      background-color: #1f1f23;
       color: #ffffff;
       padding: 14px 16px;
       border-radius: 14px;
-      border: 1px solid var(--accent-border);
+      border: 1px solid rgba(255, 255, 255, 0.2);
       font-size: 0.82rem;
       font-weight: 500;
       line-height: 1.45;
@@ -85,7 +73,7 @@
       text-align: center;
       z-index: 999;
       display: none;
-      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.65);
+      box-shadow: 0 8px 24px rgba(0,0,0,0.6);
     }
 
     .nav-tabs {
@@ -114,9 +102,8 @@
 
     .tab-btn.active {
       background-color: var(--accent-color);
-      color: var(--accent-text);
+      color: var(--bg-color);
       border-color: var(--accent-color);
-      box-shadow: 0 4px 14px rgba(223, 192, 136, 0.22);
     }
 
     .search-bar {
@@ -133,12 +120,6 @@
       border-radius: 12px;
       font-size: 0.85rem;
       outline: none;
-      transition: border-color 0.2s ease, background-color 0.2s ease;
-    }
-
-    .search-input:focus {
-      border-color: var(--accent-border);
-      background-color: var(--elevated-bg);
     }
 
     .clear-search-btn {
@@ -162,6 +143,44 @@
 
     .clear-search-btn.visible {
       display: flex;
+    }
+
+    /* Быстрые чипсы категорий */
+    .category-chips-wrap {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+      margin-bottom: 12px;
+      scrollbar-width: none;
+      -ms-overflow-style: none;
+    }
+
+    .category-chips-wrap::-webkit-scrollbar {
+      display: none;
+    }
+
+    .category-chip {
+      flex-shrink: 0;
+      padding: 7px 13px;
+      border-radius: 999px;
+      background-color: var(--card-bg);
+      border: 1px solid var(--border-color);
+      color: var(--text-muted);
+      font-size: 0.76rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease, transform 0.14s ease;
+    }
+
+    .category-chip:active {
+      transform: scale(0.95);
+    }
+
+    .category-chip.active {
+      background-color: var(--accent-color);
+      color: var(--bg-color);
+      border-color: var(--accent-color);
     }
 
     .filters-section {
@@ -201,9 +220,8 @@
     }
 
     .sort-price-btn.sorted {
-      background-color: var(--accent-soft);
-      color: var(--accent-color);
-      border-color: var(--accent-border);
+      background-color: rgba(255, 255, 255, 0.14);
+      border-color: rgba(255, 255, 255, 0.28);
     }
 
     .reset-filters-bar {
@@ -220,7 +238,7 @@
 
     .active-filters-label {
       font-size: 0.75rem;
-      color: var(--accent-color);
+      color: var(--text-muted);
     }
 
     .reset-filters-btn {
@@ -237,70 +255,11 @@
 
     .reset-filters-btn.primary {
       background-color: var(--accent-color);
-      color: var(--accent-text);
+      color: var(--bg-color);
       border-color: var(--accent-color);
       padding: 10px 18px;
       font-size: 0.8rem;
       margin-top: 14px;
-    }
-
-    /* Умное напоминание во вкладке «Избранное» */
-    .fav-reminder-card {
-      display: none;
-      flex-direction: column;
-      gap: 10px;
-      background: linear-gradient(145deg, #181715 0%, #141417 100%);
-      border: 1px solid var(--accent-border);
-      border-radius: 16px;
-      padding: 14px;
-      margin-bottom: 14px;
-    }
-
-    .fav-reminder-card.visible {
-      display: flex;
-    }
-
-    .fav-reminder-title {
-      font-size: 0.85rem;
-      font-weight: 600;
-      color: var(--accent-title);
-      line-height: 1.35;
-    }
-
-    .fav-reminder-sub {
-      font-size: 0.75rem;
-      color: var(--text-muted);
-      line-height: 1.4;
-      margin-top: 2px;
-    }
-
-    .fav-reminder-actions {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 8px;
-    }
-
-    .fav-reminder-btn {
-      padding: 10px 12px;
-      border-radius: 11px;
-      font-size: 0.76rem;
-      font-weight: 700;
-      cursor: pointer;
-      border: 1px solid var(--border-color);
-      background-color: var(--elevated-bg);
-      color: var(--text-main);
-      text-align: center;
-      transition: transform 0.14s ease, background-color 0.2s ease;
-    }
-
-    .fav-reminder-btn:active {
-      transform: scale(0.97);
-    }
-
-    .fav-reminder-btn.primary {
-      background-color: var(--accent-color);
-      color: var(--accent-text);
-      border-color: var(--accent-color);
     }
 
     .catalog-grid {
@@ -328,7 +287,7 @@
     .skeleton-box {
       position: relative;
       overflow: hidden;
-      background-color: #1b1b20;
+      background-color: #1b1b1f;
     }
 
     .skeleton-box::after {
@@ -341,7 +300,7 @@
       background: linear-gradient(
         90deg,
         transparent,
-        rgba(223, 192, 136, 0.08),
+        rgba(255, 255, 255, 0.06),
         transparent
       );
       animation: shimmer 1.35s infinite;
@@ -394,19 +353,14 @@
     }
 
     .product-card {
-      background: linear-gradient(180deg, #16161a 0%, #121215 100%);
+      background-color: var(--card-bg);
       border: 1px solid var(--border-color);
       border-radius: 16px;
       overflow: hidden;
       display: flex;
       flex-direction: column;
       position: relative;
-      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.28);
       transition: border-color 0.2s ease, transform 0.16s ease;
-    }
-
-    .product-card:hover {
-      border-color: var(--accent-border);
     }
 
     .product-card:active {
@@ -417,7 +371,7 @@
       position: relative;
       width: 100%;
       aspect-ratio: 3 / 4;
-      background-color: #1a1a1f;
+      background-color: #1a1a1c;
       overflow: hidden;
       cursor: pointer;
     }
@@ -432,11 +386,10 @@
       position: absolute;
       top: 10px;
       left: 10px;
-      background: rgba(14, 13, 11, 0.78);
-      border: 1px solid rgba(223, 192, 136, 0.28);
-      color: var(--accent-title);
+      background: rgba(0, 0, 0, 0.65);
+      color: #ffffff;
       font-size: 0.7rem;
-      font-weight: 700;
+      font-weight: 600;
       padding: 4px 8px;
       border-radius: 6px;
     }
@@ -445,8 +398,8 @@
       position: absolute;
       top: 10px;
       right: 10px;
-      background: rgba(14, 13, 11, 0.72);
-      border: 1px solid rgba(255, 255, 255, 0.14);
+      background: rgba(0, 0, 0, 0.65);
+      border: 1px solid rgba(255, 255, 255, 0.12);
       border-radius: 50%;
       width: 32px;
       height: 32px;
@@ -481,12 +434,10 @@
     }
 
     .product-title {
-      font-size: 0.87rem;
-      font-weight: 600;
-      color: var(--accent-title);
-      line-height: 1.32;
+      font-size: 0.85rem;
+      font-weight: 500;
+      line-height: 1.3;
       cursor: pointer;
-      letter-spacing: 0.01em;
     }
 
     .product-links {
@@ -498,15 +449,11 @@
 
     .post-link {
       color: var(--text-muted);
-      font-size: 0.74rem;
+      font-size: 0.75rem;
       text-decoration: underline;
       cursor: pointer;
       display: inline-block;
-      transition: color 0.2s, opacity 0.2s;
-    }
-
-    .post-link:hover {
-      color: var(--accent-color);
+      transition: opacity 0.2s;
     }
 
     .share-mini-btn {
@@ -521,12 +468,7 @@
       justify-content: center;
       cursor: pointer;
       flex-shrink: 0;
-      transition: transform 0.14s ease, background-color 0.2s ease, color 0.2s ease;
-    }
-
-    .share-mini-btn:hover {
-      color: var(--accent-color);
-      border-color: var(--accent-border);
+      transition: transform 0.14s ease, background-color 0.2s ease;
     }
 
     .share-mini-btn:active {
@@ -541,9 +483,8 @@
     }
 
     .product-price {
-      font-size: 0.96rem;
-      font-weight: 700;
-      color: var(--text-main);
+      font-size: 0.95rem;
+      font-weight: 600;
     }
 
     .action-btn {
@@ -554,12 +495,11 @@
       font-weight: 600;
       font-size: 0.75rem;
       text-transform: uppercase;
-      letter-spacing: 0.03em;
       cursor: pointer;
-      background-color: rgba(255, 255, 255, 0.07);
+      background-color: rgba(255, 255, 255, 0.08);
       color: var(--text-main);
       border: 1px solid var(--border-color);
-      transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease, transform 0.16s cubic-bezier(0.34, 1.56, 0.64, 1);
+      transition: background-color 0.2s ease, color 0.2s ease, transform 0.16s cubic-bezier(0.34, 1.56, 0.64, 1);
     }
 
     .action-btn:active {
@@ -572,9 +512,7 @@
 
     .action-btn.in-cart {
       background-color: var(--accent-color);
-      color: var(--accent-text);
-      border-color: var(--accent-color);
-      font-weight: 700;
+      color: #0b0b0c;
     }
 
     .scroll-top-btn {
@@ -584,9 +522,9 @@
       width: 42px;
       height: 42px;
       border-radius: 50%;
-      background-color: #1d1c19;
-      color: var(--accent-color);
-      border: 1px solid var(--accent-border);
+      background-color: #1f1f23;
+      color: var(--text-main);
+      border: 1px solid rgba(255, 255, 255, 0.18);
       font-size: 1rem;
       font-weight: 700;
       display: none;
@@ -594,7 +532,7 @@
       justify-content: center;
       cursor: pointer;
       z-index: 95;
-      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.55);
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.5);
       transition: bottom 0.22s ease, transform 0.16s ease;
     }
 
@@ -615,8 +553,8 @@
       bottom: calc(16px + var(--safe-bottom));
       left: 16px;
       right: 16px;
-      background-color: #1b1a17;
-      border: 1px solid var(--accent-border);
+      background-color: #1f1f23;
+      border: 1px solid rgba(255, 255, 255, 0.15);
       border-radius: 16px;
       padding: 14px 20px;
       display: none;
@@ -624,7 +562,7 @@
       align-items: center;
       z-index: 100;
       cursor: pointer;
-      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.65);
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.55);
       transition: transform 0.16s ease;
     }
 
@@ -649,12 +587,11 @@
     .cart-total {
       font-size: 1rem;
       font-weight: 700;
-      color: var(--accent-title);
     }
 
     .cart-action-text {
       background-color: var(--accent-color);
-      color: var(--accent-text);
+      color: #0b0b0c;
       padding: 8px 16px;
       border-radius: 10px;
       font-size: 0.8rem;
@@ -684,8 +621,7 @@
     }
 
     .modal-content {
-      background-color: #141417;
-      border-top: 1px solid var(--accent-border);
+      background-color: #141416;
       width: 100%;
       max-height: 88vh;
       border-top-left-radius: 24px;
@@ -706,15 +642,12 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
-      gap: 12px;
-      margin-bottom: 14px;
+      margin-bottom: 16px;
     }
 
     .modal-title {
-      font-size: 1.08rem;
+      font-size: 1.1rem;
       font-weight: 600;
-      color: var(--accent-title);
-      line-height: 1.3;
     }
 
     .modal-close {
@@ -725,7 +658,6 @@
       cursor: pointer;
       line-height: 1;
       padding: 2px 6px;
-      flex-shrink: 0;
     }
 
     /* Шторка быстрого просмотра товара */
@@ -734,8 +666,7 @@
       width: 100%;
       max-height: 52vh;
       aspect-ratio: 3 / 4;
-      background-color: #1a1a1f;
-      border: 1px solid var(--border-color);
+      background-color: #1a1a1c;
       border-radius: 16px;
       overflow: hidden;
       margin-bottom: 14px;
@@ -750,21 +681,26 @@
     .quick-view-meta {
       display: flex;
       justify-content: space-between;
-      align-items: center;
+      align-items: flex-start;
       gap: 12px;
       margin-bottom: 14px;
     }
 
-    .quick-view-size-label {
-      font-size: 0.88rem;
-      font-weight: 500;
+    .quick-view-title {
+      font-size: 1rem;
+      font-weight: 600;
+      line-height: 1.35;
+    }
+
+    .quick-view-sub {
+      font-size: 0.78rem;
       color: var(--text-muted);
+      margin-top: 4px;
     }
 
     .quick-view-price {
-      font-size: 1.08rem;
+      font-size: 1.05rem;
       font-weight: 700;
-      color: var(--accent-color);
       white-space: nowrap;
     }
 
@@ -788,7 +724,7 @@
 
     .secondary-sheet-btn {
       padding: 11px 12px;
-      background-color: var(--elevated-bg);
+      background-color: #1a1a1c;
       color: var(--text-main);
       border: 1px solid var(--border-color);
       border-radius: 12px;
@@ -800,7 +736,7 @@
       align-items: center;
       justify-content: center;
       gap: 6px;
-      transition: transform 0.14s ease, background-color 0.2s ease, border-color 0.2s ease;
+      transition: transform 0.14s ease, background-color 0.2s ease;
     }
 
     .secondary-sheet-btn:active {
@@ -820,7 +756,7 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
-      background-color: var(--elevated-bg);
+      background-color: #1a1a1c;
       padding: 10px 14px;
       border-radius: 12px;
       border: 1px solid var(--border-color);
@@ -855,7 +791,7 @@
 
     .delivery-btn {
       padding: 10px;
-      background-color: var(--elevated-bg);
+      background-color: #1a1a1c;
       color: var(--text-muted);
       border: 1px solid var(--border-color);
       border-radius: 10px;
@@ -873,23 +809,19 @@
 
     .delivery-btn.active {
       background-color: var(--accent-color);
-      color: var(--accent-text);
+      color: #0b0b0c;
       border-color: var(--accent-color);
     }
 
     .order-comment-input {
       width: 100%;
       padding: 11px 13px;
-      background-color: var(--elevated-bg);
+      background-color: #1a1a1c;
       color: var(--text-main);
       border: 1px solid var(--border-color);
       border-radius: 12px;
       font-size: 0.83rem;
       outline: none;
-    }
-
-    .order-comment-input:focus {
-      border-color: var(--accent-border);
     }
 
     .checkout-btn {
@@ -954,9 +886,11 @@
     </form>
   </div>
 
+  <div id="categoryChipsWrap" class="category-chips-wrap" aria-label="Быстрые категории"></div>
+
   <div class="filters-section" id="filtersContainer">
     <div class="filter-group">
-      <select id="categoryFilter" class="filter-select" onchange="blurSearchInput(); filterProducts()">
+      <select id="categoryFilter" class="filter-select" onchange="blurSearchInput(); syncCategoryChipsUI(); filterProducts()">
         <option value="all">Все категории</option>
       </select>
     </div>
@@ -971,17 +905,6 @@
   <div id="resetFiltersBar" class="reset-filters-bar">
     <span id="activeFiltersLabel" class="active-filters-label">Применены фильтры</span>
     <button type="button" class="reset-filters-btn" onclick="resetAllFilters()">Сбросить всё</button>
-  </div>
-
-  <div id="favReminderCard" class="fav-reminder-card">
-    <div>
-      <div id="favReminderTitle" class="fav-reminder-title">В избранном несколько вещей</div>
-      <div class="fav-reminder-sub">Можно перенести их в корзину одним нажатием или уточнить детали по списку.</div>
-    </div>
-    <div class="fav-reminder-actions">
-      <button type="button" class="fav-reminder-btn primary" onclick="moveFavoritesToCart()">Перенести всё в корзину</button>
-      <button type="button" class="fav-reminder-btn" onclick="askManagerAboutFavorites()">Уточнить по этим вещам</button>
-    </div>
   </div>
 
   <div id="catalog" class="catalog-grid"></div>
@@ -1000,16 +923,19 @@
   <div id="quickViewModal" class="modal-overlay" onclick="closeQuickViewModal(event)">
     <div class="modal-content" onclick="event.stopPropagation()">
       <div class="modal-header">
-        <div class="modal-title" id="qvHeaderTitle">Просмотр вещи</div>
+        <div class="modal-title" id="qvHeaderCategory">Просмотр вещи</div>
         <button class="modal-close" onclick="closeQuickViewDirect()">&times;</button>
       </div>
       <div class="quick-view-image-wrap">
         <img id="qvImage" class="quick-view-image" src="" alt="" onerror="this.src='https://via.placeholder.com/300x400?text=No+Photo'">
-        <span id="qvSizeBadge" class="product-size"></span>
+        <span id="qvSize" class="product-size"></span>
         <button id="qvLikeBtn" class="like-btn" onclick="toggleQuickViewFavorite()">♥</button>
       </div>
       <div class="quick-view-meta">
-        <div id="qvSizeLine" class="quick-view-size-label"></div>
+        <div>
+          <div id="qvTitle" class="quick-view-title"></div>
+          <div id="qvSub" class="quick-view-sub"></div>
+        </div>
         <div id="qvPrice" class="quick-view-price"></div>
       </div>
       <div class="quick-view-actions">
@@ -1069,13 +995,6 @@
     const DELIVERY_PREF_KEY = 'shmotshef_delivery_method_v1';
     const SORT_MODES = ['shuffle', 'asc', 'desc'];
 
-    const PAPER_PLANE_SVG = `
-      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-        <line x1="22" y1="2" x2="11" y2="13"></line>
-        <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
-      </svg>
-    `;
-
     let allProducts = [];
     let isCatalogLoading = true;
     let isCatalogReady = false;
@@ -1126,74 +1045,23 @@
       }, duration);
     }
 
-    function getActiveFavoriteProducts() {
-      const validSet = new Set(allProducts.map(p => String(p.id)));
-      return favorites
-        .map(id => String(id))
-        .filter(id => validSet.has(id))
-        .map(id => allProducts.find(p => String(p.id) === id))
-        .filter(Boolean);
-    }
-
-    function updateFavoritesReminderUI() {
-      const card = document.getElementById('favReminderCard');
-      const titleEl = document.getElementById('favReminderTitle');
-      if (!card) return;
-
-      const favProducts = getActiveFavoriteProducts();
-      const shouldShow = currentTab === 'favorites' && favProducts.length >= 2 && cart.length === 0;
-      card.classList.toggle('visible', shouldShow);
-
-      if (shouldShow && titleEl) {
-        titleEl.textContent = `В избранном ${favProducts.length} вещи — не потеряйте выбор`;
-      }
-    }
-
-    function moveFavoritesToCart() {
-      const favProducts = getActiveFavoriteProducts();
-      if (favProducts.length === 0) return;
-
-      blurSearchInput();
-      triggerHaptic('notification', 'success');
-
-      const cartSet = new Set(cart.map(String));
-      favProducts.forEach(p => cartSet.add(String(p.id)));
-      cart = [...cartSet];
-
-      saveCart();
-      updateCartUI();
-      updateFavoritesReminderUI();
-
-      favProducts.forEach(p => syncCardStateInDOM(p.id, 'cart'));
-      trackCatalogEvent('move_favorites_to_cart', { count: favProducts.length });
-      openCartModal();
-    }
-
-    function askManagerAboutFavorites() {
-      const favProducts = getActiveFavoriteProducts();
-      if (favProducts.length === 0) return;
-
-      blurSearchInput();
-      triggerHaptic('impact', 'light');
-      trackCatalogEvent('ask_about_favorites', { count: favProducts.length });
-
-      let text = "👋 Привет! Подскажи, пожалуйста, по вещам из моего избранного:\n\n";
-      favProducts.forEach((p, idx) => {
-        text += `${idx + 1}. ${p.title} (${p.size || 'размер уточнить'}) — ${p.price || '0'} ЛЕЙ\n`;
-        if (p.post_link && p.post_link !== '#') {
-          text += `🔗 ${p.post_link}\n`;
+    function applyTelegramThemeHints() {
+      try {
+        const tp = window.Telegram?.WebApp?.themeParams;
+        if (!tp) return;
+        if (tp.bg_color) {
+          document.documentElement.style.setProperty('--bg-color', tp.bg_color);
         }
-        text += `\n`;
-      });
-
-      const managerUsername = "shmotshefsms";
-      const telegramUrl = `https://t.me/${managerUsername}?text=` + encodeURIComponent(text.trim());
-
-      if (window.Telegram && window.Telegram.WebApp && window.Telegram.WebApp.openTelegramLink) {
-        window.Telegram.WebApp.openTelegramLink(telegramUrl);
-      } else {
-        window.open(telegramUrl, '_blank');
-      }
+        if (tp.secondary_bg_color) {
+          document.documentElement.style.setProperty('--card-bg', tp.secondary_bg_color);
+        }
+        if (tp.text_color) {
+          document.documentElement.style.setProperty('--text-main', tp.text_color);
+        }
+        if (tp.hint_color) {
+          document.documentElement.style.setProperty('--text-muted', tp.hint_color);
+        }
+      } catch (e) {}
     }
 
     function getActiveFilterSummary() {
@@ -1280,6 +1148,7 @@
     function resetAllFilters() {
       triggerHaptic('impact', 'light');
       resetFilters();
+      syncCategoryChipsUI();
       updateFilterControlsUI();
       filterProducts();
       trackCatalogEvent('reset_filters');
@@ -1699,15 +1568,15 @@
     }
 
     function getFilteredList() {
-      if (currentTab === 'favorites') {
-        return getActiveFavoriteProducts();
-      }
-
       const searchQuery = document.getElementById('searchInput') ? document.getElementById('searchInput').value.toLowerCase().trim() : '';
       const selectedCategory = document.getElementById('categoryFilter') ? document.getElementById('categoryFilter').value : 'all';
       const selectedSize = document.getElementById('sizeFilter') ? document.getElementById('sizeFilter').value : 'all';
 
       let list = [...allProducts];
+
+      if (currentTab === 'favorites') {
+        list = list.filter(p => favorites.includes(String(p.id)));
+      }
 
       if (searchQuery) {
         list = list.filter(p => (p.title && p.title.toLowerCase().includes(searchQuery)) || (p.category && p.category.toLowerCase().includes(searchQuery)));
@@ -1730,29 +1599,15 @@
     function updateFilteredCatalogCount() {
       const catalogCountEl = document.getElementById('catalogCount');
       if (!catalogCountEl) return;
-
-      const searchQuery = document.getElementById('searchInput') ? document.getElementById('searchInput').value.toLowerCase().trim() : '';
-      const selectedCategory = document.getElementById('categoryFilter') ? document.getElementById('categoryFilter').value : 'all';
-      const selectedSize = document.getElementById('sizeFilter') ? document.getElementById('sizeFilter').value : 'all';
-
-      let list = [...allProducts];
-      if (searchQuery) {
-        list = list.filter(p => (p.title && p.title.toLowerCase().includes(searchQuery)) || (p.category && p.category.toLowerCase().includes(searchQuery)));
-      }
-      if (selectedCategory !== 'all') {
-        list = list.filter(p => p.category === selectedCategory);
-      }
-      if (selectedSize !== 'all') {
-        list = list.filter(p => getParsedSizes(p.size).includes(selectedSize.toUpperCase()));
-      }
-
-      catalogCountEl.innerText = list.length;
+      catalogCountEl.innerText = getFilteredList().length;
     }
 
     function updateCounters() {
       const favCountEl = document.getElementById('favCount');
-      if (favCountEl) favCountEl.innerText = getActiveFavoriteProducts().length;
-      updateFilteredCatalogCount();
+      if (favCountEl) favCountEl.innerText = favorites.length;
+      if (currentTab === 'catalog') {
+        updateFilteredCatalogCount();
+      }
     }
 
     function syncCardStateInDOM(id, animate = false) {
@@ -1855,24 +1710,29 @@
       quickViewProductId = String(product.id);
       trackCatalogEvent('open_quick_view', { id: product.id });
 
-      const headerTitleEl = document.getElementById('qvHeaderTitle');
+      const headerCatEl = document.getElementById('qvHeaderCategory');
       const imgEl = document.getElementById('qvImage');
-      const sizeBadgeEl = document.getElementById('qvSizeBadge');
-      const sizeLineEl = document.getElementById('qvSizeLine');
+      const sizeEl = document.getElementById('qvSize');
+      const titleEl = document.getElementById('qvTitle');
+      const subEl = document.getElementById('qvSub');
       const priceEl = document.getElementById('qvPrice');
       const postBtn = document.getElementById('qvPostBtn');
 
-      if (headerTitleEl) headerTitleEl.innerText = product.title || 'Без названия';
+      if (headerCatEl) headerCatEl.innerText = product.category || 'Просмотр вещи';
       if (imgEl) {
         imgEl.src = product.photo || '';
         imgEl.alt = product.title || '';
       }
-      if (sizeBadgeEl) {
-        sizeBadgeEl.innerText = product.size || '';
-        sizeBadgeEl.style.display = product.size ? 'inline-block' : 'none';
+      if (sizeEl) {
+        sizeEl.innerText = product.size || '';
+        sizeEl.style.display = product.size ? 'inline-block' : 'none';
       }
-      if (sizeLineEl) {
-        sizeLineEl.innerText = product.size ? `Размер: ${product.size}` : '';
+      if (titleEl) titleEl.innerText = product.title || 'Без названия';
+      if (subEl) {
+        const parts = [];
+        if (product.category) parts.push(product.category);
+        if (product.size) parts.push(`Размер: ${product.size}`);
+        subEl.innerText = parts.join(' • ');
       }
       if (priceEl) priceEl.innerText = `${product.price || '0'} ЛЕЙ`;
       if (postBtn) {
@@ -1956,7 +1816,6 @@
 
       updateCounters();
       updateFilterControlsUI();
-      updateFavoritesReminderUI();
 
       if (isCatalogLoading && currentTab === 'catalog' && allProducts.length === 0) {
         renderSkeletons(6);
@@ -2018,7 +1877,11 @@
             <div class="product-links">
               <a class="post-link" style="${hasLink ? '' : 'opacity:0.45;pointer-events:none;'}" href="#">${postLabel}</a>
               <button type="button" class="share-mini-btn" aria-label="Поделиться">
-                ${PAPER_PLANE_SVG}
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/>
+                  <polyline points="16 6 12 2 8 6"/>
+                  <line x1="12" y1="2" x2="12" y2="15"/>
+                </svg>
               </button>
             </div>
             <div class="product-footer">
@@ -2072,6 +1935,58 @@
       }
     });
 
+    function syncCategoryChipsUI() {
+      const currentCat = document.getElementById('categoryFilter')?.value || 'all';
+      const chipsWrap = document.getElementById('categoryChipsWrap');
+      if (!chipsWrap) return;
+
+      chipsWrap.querySelectorAll('.category-chip').forEach(chip => {
+        const val = chip.getAttribute('data-category');
+        chip.classList.toggle('active', val === currentCat);
+      });
+    }
+
+    function renderCategoryChips(categories) {
+      const chipsWrap = document.getElementById('categoryChipsWrap');
+      if (!chipsWrap) return;
+
+      chipsWrap.innerHTML = '';
+      if (!categories || categories.length === 0) return;
+
+      const allChip = document.createElement('button');
+      allChip.type = 'button';
+      allChip.className = 'category-chip';
+      allChip.setAttribute('data-category', 'all');
+      allChip.textContent = 'Все';
+      chipsWrap.appendChild(allChip);
+
+      categories.forEach(cat => {
+        const chip = document.createElement('button');
+        chip.type = 'button';
+        chip.className = 'category-chip';
+        chip.setAttribute('data-category', cat);
+        chip.textContent = cat;
+        chipsWrap.appendChild(chip);
+      });
+
+      syncCategoryChipsUI();
+    }
+
+    document.getElementById('categoryChipsWrap')?.addEventListener('click', (event) => {
+      const chip = event.target.closest('.category-chip');
+      if (!chip) return;
+      const catVal = chip.getAttribute('data-category') || 'all';
+      const catSelect = document.getElementById('categoryFilter');
+      if (!catSelect) return;
+
+      blurSearchInput();
+      triggerHaptic('selection');
+      catSelect.value = catSelect.value === catVal && catVal !== 'all' ? 'all' : catVal;
+      syncCategoryChipsUI();
+      filterProducts();
+      trackCatalogEvent('select_category_chip', { category: catSelect.value });
+    });
+
     function populateFilterOptions() {
       try {
         const categories = [...new Set(allProducts.map(p => p.category).filter(Boolean))];
@@ -2094,6 +2009,8 @@
           });
           catSelect.value = categories.includes(currentCat) ? currentCat : 'all';
         }
+
+        renderCategoryChips(categories);
 
         const sizeSelect = document.getElementById('sizeFilter');
         if (sizeSelect) {
@@ -2173,7 +2090,6 @@
       }
       saveFavorites();
       updateCounters();
-      updateFavoritesReminderUI();
 
       if (currentTab === 'favorites') {
         filterProducts();
@@ -2196,7 +2112,6 @@
       }
       saveCart();
       updateCartUI();
-      updateFavoritesReminderUI();
       syncCardStateInDOM(strId, 'cart');
     }
 
@@ -2246,7 +2161,6 @@
       if (allProducts.length > 0) {
         syncStorageWithProducts(allProducts);
         updateCartUI();
-        updateFavoritesReminderUI();
       }
       if (cart.length === 0) {
         closeCartModalDirect();
@@ -2268,8 +2182,8 @@
         row.setAttribute('data-cart-id', String(id));
         row.innerHTML = `
           <div>
-            <div style="font-size:0.85rem; font-weight:600; color:var(--accent-title);">${escapeHtml(product.title)} (${escapeHtml(product.size)})</div>
-            <div style="font-size:0.8rem; color:var(--text-muted);">${escapeHtml(product.price)} ЛЕЙ</div>
+            <div style="font-size:0.85rem; font-weight:500;">${escapeHtml(product.title)} (${escapeHtml(product.size)})</div>
+            <div style="font-size:0.8rem; color:#8e8e93;">${escapeHtml(product.price)} ЛЕЙ</div>
           </div>
           <button type="button" class="remove-item" onclick="removeFromCart('${escapeHtml(String(id))}')">Удалить</button>
         `;
@@ -2303,7 +2217,6 @@
       cart = cart.filter(item => String(item) !== strId);
       saveCart();
       updateCartUI();
-      updateFavoritesReminderUI();
       syncCardStateInDOM(strId);
 
       const safeId = strId.replace(/"/g, '\\"');
@@ -2401,18 +2314,22 @@
       document.getElementById('tabFavorites').classList.toggle('active', tab === 'favorites');
 
       const searchBar = document.getElementById('searchBarContainer');
+      const chipsWrap = document.getElementById('categoryChipsWrap');
       const filters = document.getElementById('filtersContainer');
 
       if (tab === 'favorites') {
+        resetFilters();
         if (searchBar) searchBar.style.display = 'none';
+        if (chipsWrap) chipsWrap.style.display = 'none';
         if (filters) filters.style.display = 'none';
       } else {
         if (searchBar) searchBar.style.display = 'block';
+        if (chipsWrap) chipsWrap.style.display = 'flex';
         if (filters) filters.style.display = 'grid';
       }
 
+      syncCategoryChipsUI();
       updateFilterControlsUI();
-      updateFavoritesReminderUI();
       filterProducts();
     }
 
@@ -2426,7 +2343,6 @@
       populateFilterOptions();
       filterProducts();
       updateCartUI();
-      updateFavoritesReminderUI();
     }
 
     function loadCatalog() {
@@ -2450,7 +2366,6 @@
               isCatalogLoading = false;
               filterProducts();
               updateCartUI();
-              updateFavoritesReminderUI();
             }
           })
           .catch(err => {
@@ -2465,7 +2380,6 @@
             isCatalogLoading = false;
             filterProducts();
             updateCartUI();
-            updateFavoritesReminderUI();
           });
       };
 
@@ -2491,12 +2405,13 @@
     }
     updateCartUI();
     updateFilterControlsUI();
-    updateFavoritesReminderUI();
 
     if (window.Telegram && window.Telegram.WebApp) {
       try {
         window.Telegram.WebApp.ready();
         window.Telegram.WebApp.expand();
+        applyTelegramThemeHints();
+        window.Telegram.WebApp.onEvent?.('themeChanged', applyTelegramThemeHints);
         window.Telegram.WebApp.BackButton?.onClick(handleTelegramBackButton);
       } catch (e) {}
     }
