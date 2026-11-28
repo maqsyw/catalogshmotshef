@@ -26,7 +26,7 @@
       background-color: var(--bg-color);
       color: var(--text-main);
       padding: 16px;
-      padding-bottom: 90px;
+      padding-bottom: 100px;
     }
 
     header {
@@ -329,6 +329,34 @@
       color: #0b0b0c;
     }
 
+    .scroll-top-btn {
+      position: fixed;
+      right: 16px;
+      bottom: 16px;
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      background-color: #1f1f23;
+      color: var(--text-main);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      font-size: 1rem;
+      font-weight: 700;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      z-index: 95;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.5);
+    }
+
+    .scroll-top-btn.visible {
+      display: flex;
+    }
+
+    .scroll-top-btn.shifted {
+      bottom: 84px;
+    }
+
     .cart-bar {
       position: fixed;
       bottom: 16px;
@@ -397,13 +425,14 @@
       padding: 24px;
       display: flex;
       flex-direction: column;
+      overflow-y: auto;
     }
 
     .modal-header {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      margin-bottom: 20px;
+      margin-bottom: 16px;
     }
 
     .modal-title {
@@ -423,9 +452,9 @@
       overflow-y: auto;
       display: flex;
       flex-direction: column;
-      gap: 12px;
-      margin-bottom: 20px;
-      max-height: 40vh;
+      gap: 10px;
+      margin-bottom: 16px;
+      max-height: 30vh;
     }
 
     .cart-item-row {
@@ -445,6 +474,53 @@
       font-size: 0.8rem;
       cursor: pointer;
       font-weight: 600;
+    }
+
+    .order-options {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+
+    .order-label {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+
+    .delivery-switch {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .delivery-btn {
+      padding: 10px;
+      background-color: #1a1a1c;
+      color: var(--text-muted);
+      border: 1px solid var(--border-color);
+      border-radius: 10px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+      text-align: center;
+    }
+
+    .delivery-btn.active {
+      background-color: var(--accent-color);
+      color: #0b0b0c;
+      border-color: var(--accent-color);
+    }
+
+    .order-comment-input {
+      width: 100%;
+      padding: 11px 13px;
+      background-color: #1a1a1c;
+      color: var(--text-main);
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      font-size: 0.83rem;
+      outline: none;
     }
 
     .checkout-btn {
@@ -512,6 +588,8 @@
 
   <div id="catalog" class="catalog-grid"></div>
 
+  <button id="scrollTopBtn" class="scroll-top-btn" onclick="scrollToTop()" aria-label="Наверх">↑</button>
+
   <div id="cartBar" class="cart-bar" onclick="openCartModal()">
     <div class="cart-info">
       <span class="cart-count" id="cartCountText">0 товаров</span>
@@ -527,6 +605,19 @@
         <button class="modal-close" onclick="closeCartModalDirect()">&times;</button>
       </div>
       <div id="cartItemsList" class="cart-items-list"></div>
+      <div class="order-options">
+        <div class="order-label">Способ получения</div>
+        <div class="delivery-switch">
+          <button type="button" class="delivery-btn active" id="deliveryMeetupBtn" onclick="setDeliveryMethod('Встреча в Кишинёве')">Встреча в Кишинёве</button>
+          <button type="button" class="delivery-btn" id="deliveryPostBtn" onclick="setDeliveryMethod('Доставка почтой')">Доставка почтой</button>
+        </div>
+        <input
+          type="text"
+          id="orderCommentInput"
+          class="order-comment-input"
+          placeholder="Комментарий: рост/вес, район или адрес доставки..."
+        />
+      </div>
       <button class="checkout-btn" onclick="sendOrderToManager()">Оформить заказ</button>
     </div>
   </div>
@@ -534,6 +625,20 @@
   <script>
     // Поставь false, когда закончишь смотреть внешний вид скелетонов
     const PREVIEW_SKELETONS = false;
+
+    const SIZE_ORDER_MAP = {
+      'XXS': 1,
+      '2XS': 1,
+      'XS': 2,
+      'S': 3,
+      'M': 4,
+      'L': 5,
+      'XL': 6,
+      'XXL': 7,
+      '2XL': 7,
+      '3XL': 8,
+      'XXXL': 8
+    };
 
     let allProducts = [];
     let isCatalogLoading = true;
@@ -544,6 +649,7 @@
     let openedPostId = null;
     let audioCtx = null;
     let toastTimeoutId = null;
+    let selectedDeliveryMethod = 'Встреча в Кишинёве';
 
     const CSV_URL = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vQd7Cly6op0lIJW7DB7ari7rIN9OP_Q_wt3xeykDCjahiyIBp4kY6qzsI-zLbcndE6BFzLntFgUWMek/pub?output=csv';
 
@@ -576,6 +682,55 @@
       }
       return arr;
     }
+
+    function sortSizes(sizes) {
+      return [...sizes].sort((a, b) => {
+        const normA = String(a).trim().toUpperCase();
+        const normB = String(b).trim().toUpperCase();
+
+        const rankA = SIZE_ORDER_MAP[normA];
+        const rankB = SIZE_ORDER_MAP[normB];
+
+        if (rankA !== undefined && rankB !== undefined) {
+          return rankA - rankB;
+        }
+        if (rankA !== undefined) return -1;
+        if (rankB !== undefined) return 1;
+
+        const numA = Number(normA);
+        const numB = Number(normB);
+        const isNumA = !Number.isNaN(numA) && normA !== '';
+        const isNumB = !Number.isNaN(numB) && normB !== '';
+
+        if (isNumA && isNumB) {
+          return numA - numB;
+        }
+        if (isNumA) return -1;
+        if (isNumB) return 1;
+
+        return normA.localeCompare(normB, 'ru');
+      });
+    }
+
+    function updateScrollTopBtn() {
+      const btn = document.getElementById('scrollTopBtn');
+      const cartBar = document.getElementById('cartBar');
+      if (!btn) return;
+
+      const isScrolled = window.scrollY > 350;
+      const isCartVisible = cartBar && cartBar.classList.contains('visible');
+
+      btn.classList.toggle('visible', isScrolled);
+      btn.classList.toggle('shifted', Boolean(isCartVisible));
+    }
+
+    function scrollToTop() {
+      blurSearchInput();
+      triggerHaptic('impact', 'light');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    window.addEventListener('scroll', updateScrollTopBtn, { passive: true });
 
     function blurSearchInput() {
       const input = document.getElementById('searchInput');
@@ -907,7 +1062,7 @@
         allProducts.forEach(p => {
           getParsedSizes(p.size).forEach(sz => rawSizesSet.add(sz));
         });
-        const sizes = [...rawSizesSet].sort();
+        const sizes = sortSizes([...rawSizesSet]);
 
         const catSelect = document.getElementById('categoryFilter');
         if (catSelect) {
@@ -1043,6 +1198,7 @@
 
       if (cart.length === 0) {
         cartBar.classList.remove('visible');
+        updateScrollTopBtn();
         return;
       }
 
@@ -1055,6 +1211,18 @@
       if (countText) countText.innerText = `${cart.length} товаров`;
       if (totalPriceEl) totalPriceEl.innerText = `${totalSum} ЛЕЙ`;
       cartBar.classList.add('visible');
+      updateScrollTopBtn();
+    }
+
+    function setDeliveryMethod(method) {
+      triggerHaptic('selection');
+      selectedDeliveryMethod = method;
+
+      const meetupBtn = document.getElementById('deliveryMeetupBtn');
+      const postBtn = document.getElementById('deliveryPostBtn');
+
+      if (meetupBtn) meetupBtn.classList.toggle('active', method === 'Встреча в Кишинёве');
+      if (postBtn) postBtn.classList.toggle('active', method === 'Доставка почтой');
     }
 
     function openCartModal() {
@@ -1105,6 +1273,9 @@
     function sendOrderToManager() {
       if (cart.length === 0) return;
 
+      const commentInput = document.getElementById('orderCommentInput');
+      const commentText = commentInput ? commentInput.value.trim() : '';
+
       let orderText = "🛍 Заказ из каталога «ОДЕЖДА У ШЕФА🥩»:\n\n";
       let totalSum = 0;
 
@@ -1117,6 +1288,10 @@
         }
       });
 
+      orderText += `📦 Получение: ${selectedDeliveryMethod}\n`;
+      if (commentText) {
+        orderText += `💬 Комментарий: ${commentText}\n`;
+      }
       orderText += `💰 Общая сумма: ${totalSum} ЛЕЙ`;
 
       const managerUsername = "shmotshefsms";
