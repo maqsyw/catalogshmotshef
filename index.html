@@ -262,6 +262,64 @@
       margin-top: 14px;
     }
 
+    /* Умное напоминание во вкладке «Избранное» */
+    .fav-reminder-card {
+      display: none;
+      flex-direction: column;
+      gap: 10px;
+      background-color: #16161a;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 16px;
+      padding: 14px;
+      margin-bottom: 14px;
+    }
+
+    .fav-reminder-card.visible {
+      display: flex;
+    }
+
+    .fav-reminder-title {
+      font-size: 0.85rem;
+      font-weight: 600;
+      line-height: 1.35;
+    }
+
+    .fav-reminder-sub {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      line-height: 1.4;
+      margin-top: 2px;
+    }
+
+    .fav-reminder-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .fav-reminder-btn {
+      padding: 10px 12px;
+      border-radius: 11px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      cursor: pointer;
+      border: 1px solid var(--border-color);
+      background-color: #1f1f24;
+      color: var(--text-main);
+      text-align: center;
+      transition: transform 0.14s ease, background-color 0.2s ease;
+    }
+
+    .fav-reminder-btn:active {
+      transform: scale(0.97);
+    }
+
+    .fav-reminder-btn.primary {
+      background-color: var(--accent-color);
+      color: var(--bg-color);
+      border-color: var(--accent-color);
+    }
+
     .catalog-grid {
       display: grid;
       grid-template-columns: repeat(2, 1fr);
@@ -907,6 +965,17 @@
     <button type="button" class="reset-filters-btn" onclick="resetAllFilters()">Сбросить всё</button>
   </div>
 
+  <div id="favReminderCard" class="fav-reminder-card">
+    <div>
+      <div id="favReminderTitle" class="fav-reminder-title">В избранном несколько вещей</div>
+      <div class="fav-reminder-sub">Можно перенести их в корзину одним нажатием или уточнить детали по списку.</div>
+    </div>
+    <div class="fav-reminder-actions">
+      <button type="button" class="fav-reminder-btn primary" onclick="moveFavoritesToCart()">Перенести всё в корзину</button>
+      <button type="button" class="fav-reminder-btn" onclick="askManagerAboutFavorites()">Уточнить по этим вещам</button>
+    </div>
+  </div>
+
   <div id="catalog" class="catalog-grid"></div>
 
   <button id="scrollTopBtn" class="scroll-top-btn" onclick="scrollToTop()" aria-label="Наверх">↑</button>
@@ -1045,23 +1114,74 @@
       }, duration);
     }
 
-    function applyTelegramThemeHints() {
-      try {
-        const tp = window.Telegram?.WebApp?.themeParams;
-        if (!tp) return;
-        if (tp.bg_color) {
-          document.documentElement.style.setProperty('--bg-color', tp.bg_color);
+    function getActiveFavoriteProducts() {
+      const validSet = new Set(allProducts.map(p => String(p.id)));
+      return favorites
+        .map(id => String(id))
+        .filter(id => validSet.has(id))
+        .map(id => allProducts.find(p => String(p.id) === id))
+        .filter(Boolean);
+    }
+
+    function updateFavoritesReminderUI() {
+      const card = document.getElementById('favReminderCard');
+      const titleEl = document.getElementById('favReminderTitle');
+      if (!card) return;
+
+      const favProducts = getActiveFavoriteProducts();
+      const shouldShow = currentTab === 'favorites' && favProducts.length >= 2 && cart.length === 0;
+      card.classList.toggle('visible', shouldShow);
+
+      if (shouldShow && titleEl) {
+        titleEl.textContent = `В избранном ${favProducts.length} вещи — не потеряйте выбор`;
+      }
+    }
+
+    function moveFavoritesToCart() {
+      const favProducts = getActiveFavoriteProducts();
+      if (favProducts.length === 0) return;
+
+      blurSearchInput();
+      triggerHaptic('notification', 'success');
+
+      const cartSet = new Set(cart.map(String));
+      favProducts.forEach(p => cartSet.add(String(p.id)));
+      cart = [...cartSet];
+
+      saveCart();
+      updateCartUI();
+      updateFavoritesReminderUI();
+
+      favProducts.forEach(p => syncCardStateInDOM(p.id, 'cart'));
+      trackCatalogEvent('move_favorites_to_cart', { count: favProducts.length });
+      openCartModal();
+    }
+
+    function askManagerAboutFavorites() {
+      const favProducts = getActiveFavoriteProducts();
+      if (favProducts.length === 0) return;
+
+      blurSearchInput();
+      triggerHaptic('impact', 'light');
+      trackCatalogEvent('ask_about_favorites', { count: favProducts.length });
+
+      let text = "👋 Привет! Подскажи, пожалуйста, по вещам из моего избранного:\n\n";
+      favProducts.forEach((p, idx) => {
+        text += `${idx + 1}. ${p.title} (${p.size || 'размер уточнить'}) — ${p.price || '0'} ЛЕЙ\n`;
+        if (p.post_link && p.post_link !== '#') {
+          text += `🔗 ${p.post_link}\n`;
         }
-        if (tp.secondary_bg_color) {
-          document.documentElement.style.setProperty('--card-bg', tp.secondary_bg_color);
-        }
-        if (tp.text_color) {
-          document.documentElement.style.setProperty('--text-main', tp.text_color);
-        }
-        if (tp.hint_color) {
-          document.documentElement.style.setProperty('--text-muted', tp.hint_color);
-        }
-      } catch (e) {}
+        text += `\n`;
+      });
+
+      const managerUsername = "shmotshefsms";
+      const telegramUrl = `https://t.me/${managerUsername}?text=` + encodeURIComponent(text.trim());
+
+      if (window.Telegram && window.Telegram.WebApp && window.Telegram.WebApp.openTelegramLink) {
+        window.Telegram.WebApp.openTelegramLink(telegramUrl);
+      } else {
+        window.open(telegramUrl, '_blank');
+      }
     }
 
     function getActiveFilterSummary() {
@@ -1816,6 +1936,7 @@
 
       updateCounters();
       updateFilterControlsUI();
+      updateFavoritesReminderUI();
 
       if (isCatalogLoading && currentTab === 'catalog' && allProducts.length === 0) {
         renderSkeletons(6);
@@ -2090,6 +2211,7 @@
       }
       saveFavorites();
       updateCounters();
+      updateFavoritesReminderUI();
 
       if (currentTab === 'favorites') {
         filterProducts();
@@ -2112,6 +2234,7 @@
       }
       saveCart();
       updateCartUI();
+      updateFavoritesReminderUI();
       syncCardStateInDOM(strId, 'cart');
     }
 
@@ -2161,6 +2284,7 @@
       if (allProducts.length > 0) {
         syncStorageWithProducts(allProducts);
         updateCartUI();
+        updateFavoritesReminderUI();
       }
       if (cart.length === 0) {
         closeCartModalDirect();
@@ -2217,6 +2341,7 @@
       cart = cart.filter(item => String(item) !== strId);
       saveCart();
       updateCartUI();
+      updateFavoritesReminderUI();
       syncCardStateInDOM(strId);
 
       const safeId = strId.replace(/"/g, '\\"');
@@ -2330,6 +2455,7 @@
 
       syncCategoryChipsUI();
       updateFilterControlsUI();
+      updateFavoritesReminderUI();
       filterProducts();
     }
 
@@ -2343,6 +2469,7 @@
       populateFilterOptions();
       filterProducts();
       updateCartUI();
+      updateFavoritesReminderUI();
     }
 
     function loadCatalog() {
@@ -2366,6 +2493,7 @@
               isCatalogLoading = false;
               filterProducts();
               updateCartUI();
+              updateFavoritesReminderUI();
             }
           })
           .catch(err => {
@@ -2380,6 +2508,7 @@
             isCatalogLoading = false;
             filterProducts();
             updateCartUI();
+            updateFavoritesReminderUI();
           });
       };
 
@@ -2405,13 +2534,12 @@
     }
     updateCartUI();
     updateFilterControlsUI();
+    updateFavoritesReminderUI();
 
     if (window.Telegram && window.Telegram.WebApp) {
       try {
         window.Telegram.WebApp.ready();
         window.Telegram.WebApp.expand();
-        applyTelegramThemeHints();
-        window.Telegram.WebApp.onEvent?.('themeChanged', applyTelegramThemeHints);
         window.Telegram.WebApp.BackButton?.onClick(handleTelegramBackButton);
       } catch (e) {}
     }
