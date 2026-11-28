@@ -9,24 +9,13 @@
     :root {
       --bg-color: #0b0b0c;
       --card-bg: #141416;
-      --surface-slate: #17191d;
-      --surface-warm: #1b1816;
-      --elevated-bg: #1f1d20;
+      --elevated-bg: #1a1a1e;
       --accent-color: #f3f3f3;
-      --warm-accent: #ff7a3d;
-      --warm-accent-soft: rgba(255, 122, 61, 0.14);
-      --warm-accent-border: rgba(255, 122, 61, 0.42);
-      --cart-accent: #30d158;
-      --cart-accent-soft: rgba(48, 209, 88, 0.14);
-      --cart-accent-border: rgba(48, 209, 88, 0.42);
-      --danger-accent: #ff453a;
-      --danger-soft: rgba(255, 69, 58, 0.12);
-      --danger-border: rgba(255, 69, 58, 0.42);
       --text-main: #ffffff;
       --text-muted: #8e8e93;
       --border-color: rgba(255, 255, 255, 0.09);
       --border-strong: rgba(255, 255, 255, 0.16);
-      --shadow-float: 0 10px 28px rgba(0, 0, 0, 0.65);
+      --shadow-float: 0 10px 28px rgba(0, 0, 0, 0.62);
       --safe-bottom: env(safe-area-inset-bottom, 0px);
       --safe-top: env(safe-area-inset-top, 0px);
     }
@@ -82,11 +71,11 @@
       top: calc(16px + var(--safe-top));
       left: 16px;
       right: 16px;
-      background-color: var(--surface-warm);
+      background-color: var(--elevated-bg);
       color: #ffffff;
       padding: 14px 16px;
       border-radius: 14px;
-      border: 1px solid var(--warm-accent-border);
+      border: 1px solid var(--border-strong);
       font-size: 0.82rem;
       font-weight: 500;
       line-height: 1.45;
@@ -106,7 +95,7 @@
     .tab-btn {
       flex: 1;
       padding: 10px;
-      background-color: var(--surface-slate);
+      background-color: var(--card-bg);
       border: 1px solid var(--border-color);
       border-radius: 12px;
       color: var(--text-muted);
@@ -118,7 +107,7 @@
     }
 
     .tab-btn:active {
-      transform: scale(0.97);
+      transform: scale(0.98);
     }
 
     .tab-btn.active {
@@ -135,18 +124,17 @@
     .search-input {
       width: 100%;
       padding: 12px 38px 12px 14px;
-      background-color: var(--surface-slate);
+      background-color: var(--card-bg);
       color: var(--text-main);
       border: 1px solid var(--border-color);
       border-radius: 12px;
       font-size: 0.85rem;
       outline: none;
-      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+      transition: border-color 0.2s ease;
     }
 
     .search-input:focus {
-      border-color: var(--warm-accent-border);
-      box-shadow: 0 0 0 2px rgba(255, 122, 61, 0.12);
+      border-color: var(--border-strong);
     }
 
     .clear-search-btn {
@@ -172,45 +160,6 @@
       display: flex;
     }
 
-    /* Чипсы категорий */
-    .category-chips-wrap {
-      display: flex;
-      gap: 8px;
-      overflow-x: auto;
-      padding-bottom: 4px;
-      margin-bottom: 12px;
-      scrollbar-width: none;
-      -ms-overflow-style: none;
-    }
-
-    .category-chips-wrap::-webkit-scrollbar {
-      display: none;
-    }
-
-    .category-chip {
-      flex-shrink: 0;
-      padding: 7px 13px;
-      border-radius: 999px;
-      background-color: var(--surface-slate);
-      border: 1px solid var(--border-color);
-      color: var(--text-muted);
-      font-size: 0.76rem;
-      font-weight: 600;
-      cursor: pointer;
-      transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease, transform 0.14s ease, box-shadow 0.2s ease;
-    }
-
-    .category-chip:active {
-      transform: scale(0.94);
-    }
-
-    .category-chip.active {
-      background-color: var(--warm-accent-soft);
-      color: var(--warm-accent);
-      border-color: var(--warm-accent-border);
-      box-shadow: 0 0 0 1px rgba(255, 122, 61, 0.18);
-    }
-
     .filters-section {
       display: grid;
       grid-template-columns: 1fr 1fr auto;
@@ -222,7 +171,7 @@
     .filter-select {
       width: 100%;
       padding: 11px 12px;
-      background-color: var(--surface-slate);
+      background-color: var(--card-bg);
       color: var(--text-main);
       border: 1px solid var(--border-color);
       border-radius: 12px;
@@ -231,14 +180,13 @@
       transition: border-color 0.2s ease;
     }
 
-    .filter-select:focus,
-    .filter-select.active-filter {
-      border-color: var(--warm-accent-border);
+    .filter-select:focus {
+      border-color: var(--border-strong);
     }
 
     .sort-price-btn {
       padding: 11px 12px;
-      background-color: var(--surface-slate);
+      background-color: var(--card-bg);
       color: var(--text-main);
       border: 1px solid var(--border-color);
       border-radius: 12px;
@@ -246,18 +194,16 @@
       font-weight: 600;
       cursor: pointer;
       white-space: nowrap;
-      transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease, transform 0.14s ease, box-shadow 0.2s ease;
+      transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease, transform 0.14s ease;
     }
 
     .sort-price-btn:active {
-      transform: scale(0.95);
+      transform: scale(0.96);
     }
 
     .sort-price-btn.sorted {
-      background-color: var(--warm-accent-soft);
-      color: var(--warm-accent);
-      border-color: var(--warm-accent-border);
-      box-shadow: 0 0 0 1px rgba(255, 122, 61, 0.16);
+      background-color: rgba(255, 255, 255, 0.14);
+      border-color: var(--border-strong);
     }
 
     .reset-filters-bar {
@@ -267,8 +213,8 @@
       gap: 10px;
       margin-bottom: 14px;
       padding: 8px 12px;
-      background-color: var(--surface-warm);
-      border: 1px solid var(--warm-accent-border);
+      background-color: rgba(255, 255, 255, 0.03);
+      border: 1px solid var(--border-color);
       border-radius: 12px;
     }
 
@@ -278,34 +224,31 @@
 
     .active-filters-label {
       font-size: 0.75rem;
-      color: rgba(255, 255, 255, 0.84);
+      color: var(--text-muted);
     }
 
     .reset-filters-btn {
       padding: 7px 12px;
-      background-color: rgba(255, 255, 255, 0.04);
-      color: var(--warm-accent);
-      border: 1px solid var(--warm-accent-border);
+      background-color: transparent;
+      color: var(--text-muted);
+      border: 1px solid var(--border-color);
       border-radius: 9px;
       font-size: 0.74rem;
       font-weight: 600;
       cursor: pointer;
       flex-shrink: 0;
-      transition: color 0.2s ease, border-color 0.2s ease, background-color 0.2s ease, transform 0.14s ease;
-    }
-
-    .reset-filters-btn:active {
-      transform: scale(0.96);
+      transition: color 0.2s ease, border-color 0.2s ease;
     }
 
     .reset-filters-btn:hover {
-      background-color: var(--warm-accent-soft);
+      color: var(--text-main);
+      border-color: var(--border-strong);
     }
 
     .reset-filters-btn.primary {
-      background-color: var(--warm-accent);
-      color: #0b0b0c;
-      border-color: var(--warm-accent);
+      background-color: var(--accent-color);
+      color: var(--bg-color);
+      border-color: var(--accent-color);
       padding: 10px 18px;
       font-size: 0.8rem;
       margin-top: 14px;
@@ -316,12 +259,12 @@
       display: none;
       flex-direction: column;
       gap: 12px;
-      background-color: var(--surface-warm);
-      border: 1px solid var(--warm-accent-border);
+      background-color: var(--card-bg);
+      border: 1px solid var(--border-strong);
       border-radius: 16px;
       padding: 15px;
       margin-bottom: 14px;
-      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.38);
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
     }
 
     .fav-reminder-card.visible {
@@ -362,13 +305,13 @@
     }
 
     .fav-reminder-btn:active {
-      transform: scale(0.96);
+      transform: scale(0.97);
     }
 
     .fav-reminder-btn.primary {
-      background-color: var(--cart-accent);
-      color: #0b0b0c;
-      border-color: var(--cart-accent);
+      background-color: var(--accent-color);
+      color: var(--bg-color);
+      border-color: var(--accent-color);
     }
 
     .catalog-grid {
@@ -396,7 +339,7 @@
     .skeleton-box {
       position: relative;
       overflow: hidden;
-      background-color: var(--surface-slate);
+      background-color: #1b1b1f;
     }
 
     .skeleton-box::after {
@@ -480,7 +423,7 @@
       position: relative;
       width: 100%;
       aspect-ratio: 3 / 4;
-      background-color: var(--surface-slate);
+      background-color: #1a1a1c;
       overflow: hidden;
       cursor: pointer;
     }
@@ -495,22 +438,21 @@
       position: absolute;
       top: 10px;
       left: 10px;
-      background: rgba(11, 11, 12, 0.84);
-      border: 1px solid rgba(255, 255, 255, 0.16);
+      background: rgba(11, 11, 12, 0.78);
+      border: 1px solid rgba(255, 255, 255, 0.14);
       color: #ffffff;
       font-size: 0.72rem;
       font-weight: 700;
       letter-spacing: 0.04em;
       padding: 4px 8px;
       border-radius: 8px;
-      transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
     }
 
     .like-btn {
       position: absolute;
       top: 10px;
       right: 10px;
-      background: rgba(11, 11, 12, 0.76);
+      background: rgba(11, 11, 12, 0.74);
       border: 1px solid rgba(255, 255, 255, 0.14);
       border-radius: 50%;
       width: 32px;
@@ -521,7 +463,7 @@
       cursor: pointer;
       color: #fff;
       z-index: 2;
-      transition: transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1), color 0.2s ease, background-color 0.2s ease, border-color 0.2s ease;
+      transition: transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1), color 0.2s ease, background-color 0.2s ease;
     }
 
     .like-btn:active {
@@ -529,9 +471,7 @@
     }
 
     .like-btn.liked {
-      color: var(--danger-accent);
-      background: rgba(255, 69, 58, 0.18);
-      border-color: var(--danger-border);
+      color: #ff453a;
     }
 
     .like-btn.pulse {
@@ -571,21 +511,21 @@
       cursor: pointer;
       display: inline-flex;
       align-items: center;
-      transition: opacity 0.2s, color 0.2s, background-color 0.2s, border-color 0.2s;
+      transition: opacity 0.2s, color 0.2s;
     }
 
     .post-link.opened {
-      color: var(--warm-accent);
+      color: #ffffff;
       font-weight: 600;
       text-decoration: none;
-      background: var(--warm-accent-soft);
-      border: 1px solid var(--warm-accent-border);
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.16);
       padding: 3px 8px;
       border-radius: 7px;
     }
 
     .share-mini-btn {
-      background: var(--surface-slate);
+      background: rgba(255, 255, 255, 0.06);
       border: 1px solid var(--border-color);
       color: var(--text-muted);
       border-radius: 9px;
@@ -596,7 +536,7 @@
       justify-content: center;
       cursor: pointer;
       flex-shrink: 0;
-      transition: transform 0.14s ease, background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+      transition: transform 0.14s ease, background-color 0.2s ease, color 0.2s ease;
     }
 
     .share-mini-btn:active {
@@ -608,14 +548,14 @@
       flex-direction: column;
       gap: 8px;
       margin-top: auto;
-      padding-top: 6px;
-      border-top: 1px solid rgba(255, 255, 255, 0.06);
+      padding-top: 4px;
+      border-top: 1px solid rgba(255, 255, 255, 0.05);
     }
 
     .product-price {
       font-size: 1rem;
       font-weight: 700;
-      color: var(--warm-accent);
+      color: #ffffff;
       letter-spacing: 0.02em;
       font-variant-numeric: tabular-nums;
     }
@@ -629,10 +569,10 @@
       font-size: 0.75rem;
       text-transform: uppercase;
       cursor: pointer;
-      background-color: var(--surface-slate);
+      background-color: rgba(255, 255, 255, 0.08);
       color: var(--text-main);
       border: 1px solid var(--border-color);
-      transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease, transform 0.16s cubic-bezier(0.34, 1.56, 0.64, 1);
+      transition: background-color 0.2s ease, color 0.2s ease, transform 0.16s cubic-bezier(0.34, 1.56, 0.64, 1);
     }
 
     .action-btn:active {
@@ -644,9 +584,9 @@
     }
 
     .action-btn.in-cart {
-      background-color: var(--cart-accent-soft);
-      color: var(--cart-accent);
-      border-color: var(--cart-accent-border);
+      background-color: var(--accent-color);
+      color: #0b0b0c;
+      border-color: var(--accent-color);
     }
 
     .scroll-top-btn {
@@ -656,7 +596,7 @@
       width: 42px;
       height: 42px;
       border-radius: 14px;
-      background-color: var(--surface-slate);
+      background-color: var(--elevated-bg);
       color: var(--text-main);
       border: 1px solid var(--border-strong);
       font-size: 1rem;
@@ -667,7 +607,7 @@
       cursor: pointer;
       z-index: 95;
       box-shadow: var(--shadow-float);
-      transition: bottom 0.22s ease, transform 0.16s ease, border-color 0.2s ease;
+      transition: bottom 0.22s ease, transform 0.16s ease;
     }
 
     .scroll-top-btn:active {
@@ -687,8 +627,8 @@
       bottom: calc(16px + var(--safe-bottom));
       left: 16px;
       right: 16px;
-      background-color: var(--surface-warm);
-      border: 1px solid var(--warm-accent-border);
+      background-color: var(--elevated-bg);
+      border: 1px solid var(--border-strong);
       border-radius: 16px;
       padding: 13px 18px;
       display: none;
@@ -722,12 +662,11 @@
     .cart-total {
       font-size: 1rem;
       font-weight: 700;
-      color: var(--warm-accent);
       font-variant-numeric: tabular-nums;
     }
 
     .cart-action-text {
-      background-color: var(--cart-accent);
+      background-color: var(--accent-color);
       color: #0b0b0c;
       padding: 9px 16px;
       border-radius: 11px;
@@ -760,7 +699,7 @@
 
     .modal-content {
       background-color: var(--card-bg);
-      border-top: 1px solid var(--warm-accent-border);
+      border-top: 1px solid var(--border-strong);
       width: 100%;
       max-height: 88vh;
       border-top-left-radius: 22px;
@@ -770,7 +709,7 @@
       flex-direction: column;
       overflow-y: auto;
       overscroll-behavior: contain;
-      box-shadow: 0 -12px 32px rgba(0, 0, 0, 0.75);
+      box-shadow: 0 -12px 32px rgba(0, 0, 0, 0.7);
       transform: translateY(100%);
       transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
     }
@@ -795,9 +734,9 @@
     }
 
     .clear-cart-btn {
-      background: var(--danger-soft);
-      border: 1px solid var(--danger-border);
-      color: var(--danger-accent);
+      background: rgba(255, 69, 58, 0.12);
+      border: 1px solid rgba(255, 69, 58, 0.32);
+      color: #ff453a;
       font-size: 0.74rem;
       font-weight: 600;
       padding: 6px 10px;
@@ -807,7 +746,7 @@
     }
 
     .clear-cart-btn:active {
-      transform: scale(0.95);
+      transform: scale(0.96);
     }
 
     .modal-title {
@@ -817,7 +756,7 @@
     }
 
     .modal-close {
-      background: var(--surface-slate);
+      background: rgba(255, 255, 255, 0.06);
       border: 1px solid var(--border-color);
       border-radius: 10px;
       color: var(--text-muted);
@@ -838,7 +777,7 @@
       width: 100%;
       max-height: 48vh;
       aspect-ratio: 3 / 4;
-      background-color: var(--surface-slate);
+      background-color: var(--elevated-bg);
       border: 1px solid var(--border-color);
       border-radius: 16px;
       overflow: hidden;
@@ -859,12 +798,11 @@
       letter-spacing: 0.06em;
       text-transform: uppercase;
       color: var(--text-muted);
-      background-color: var(--surface-slate);
+      background-color: var(--elevated-bg);
       border: 1px solid var(--border-color);
       border-radius: 8px;
       padding: 4px 9px;
       margin-bottom: 10px;
-      transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
     }
 
     .qv-category-pill.visible {
@@ -877,7 +815,7 @@
       align-items: center;
       gap: 12px;
       padding: 12px 14px;
-      background-color: var(--surface-warm);
+      background-color: var(--elevated-bg);
       border: 1px solid var(--border-color);
       border-radius: 14px;
       margin-bottom: 14px;
@@ -896,7 +834,7 @@
     .quick-view-price {
       font-size: 1.08rem;
       font-weight: 700;
-      color: var(--warm-accent);
+      color: #ffffff;
       white-space: nowrap;
       font-variant-numeric: tabular-nums;
       margin-left: auto;
@@ -923,7 +861,7 @@
 
     .secondary-sheet-btn {
       padding: 11px 12px;
-      background-color: var(--surface-slate);
+      background-color: var(--elevated-bg);
       color: var(--text-main);
       border: 1px solid var(--border-color);
       border-radius: 12px;
@@ -935,7 +873,7 @@
       align-items: center;
       justify-content: center;
       gap: 6px;
-      transition: transform 0.14s ease, background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+      transition: transform 0.14s ease, background-color 0.2s ease, border-color 0.2s ease;
     }
 
     .secondary-sheet-btn:active {
@@ -943,9 +881,8 @@
     }
 
     .secondary-sheet-btn.opened {
-      color: var(--warm-accent);
-      border-color: var(--warm-accent-border);
-      background-color: var(--warm-accent-soft);
+      border-color: var(--border-strong);
+      background-color: rgba(255, 255, 255, 0.11);
     }
 
     .cart-items-list {
@@ -962,40 +899,32 @@
       justify-content: space-between;
       align-items: center;
       gap: 10px;
-      background-color: var(--surface-slate);
+      background-color: var(--elevated-bg);
       padding: 11px 14px;
       border-radius: 12px;
-      border: 1px solid var(--cart-accent-border);
-      transition: border-color 0.2s ease, background-color 0.2s ease;
+      border: 1px solid var(--border-color);
     }
 
     .cart-item-row.sold-out {
-      border-color: var(--danger-border);
-      background-color: var(--danger-soft);
+      border-color: rgba(255, 69, 58, 0.45);
+      background-color: rgba(255, 69, 58, 0.07);
     }
 
     .cart-item-sold-badge {
       font-size: 0.72rem;
-      color: var(--danger-accent);
+      color: #ff453a;
       font-weight: 600;
       margin-top: 3px;
     }
 
     .remove-item {
-      background: var(--danger-soft);
-      border: 1px solid var(--danger-border);
-      color: var(--danger-accent);
-      font-size: 0.76rem;
+      background: none;
+      border: none;
+      color: #ff453a;
+      font-size: 0.8rem;
       cursor: pointer;
       font-weight: 600;
-      padding: 5px 9px;
-      border-radius: 8px;
       flex-shrink: 0;
-      transition: transform 0.14s ease, background-color 0.2s ease;
-    }
-
-    .remove-item:active {
-      transform: scale(0.95);
     }
 
     .order-options {
@@ -1018,7 +947,7 @@
 
     .delivery-btn {
       padding: 10px;
-      background-color: var(--surface-slate);
+      background-color: var(--elevated-bg);
       color: var(--text-muted);
       border: 1px solid var(--border-color);
       border-radius: 11px;
@@ -1027,41 +956,35 @@
       cursor: pointer;
       text-align: center;
       line-height: 1.3;
-      transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease, transform 0.14s ease, box-shadow 0.2s ease;
+      transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease, transform 0.14s ease;
     }
 
     .delivery-btn:active {
-      transform: scale(0.97);
+      transform: scale(0.98);
     }
 
     .delivery-btn.active {
-      background-color: var(--warm-accent-soft);
-      color: var(--warm-accent);
-      border-color: var(--warm-accent-border);
-      box-shadow: 0 0 0 1px rgba(255, 122, 61, 0.16);
+      background-color: var(--accent-color);
+      color: #0b0b0c;
+      border-color: var(--accent-color);
     }
 
     .order-comment-input {
       width: 100%;
       padding: 11px 13px;
-      background-color: var(--surface-slate);
+      background-color: var(--elevated-bg);
       color: var(--text-main);
       border: 1px solid var(--border-color);
       border-radius: 12px;
       font-size: 0.83rem;
       outline: none;
-      transition: border-color 0.2s ease;
-    }
-
-    .order-comment-input:focus {
-      border-color: var(--warm-accent-border);
     }
 
     .checkout-btn {
       width: 100%;
       padding: 14px;
-      background-color: var(--cart-accent);
-      color: #0b0b0c;
+      background-color: #34c759;
+      color: #fff;
       border: none;
       border-radius: 14px;
       font-weight: 700;
@@ -1130,11 +1053,9 @@
     </form>
   </div>
 
-  <div id="categoryChipsWrap" class="category-chips-wrap" aria-label="Быстрые категории"></div>
-
   <div class="filters-section" id="filtersContainer">
     <div class="filter-group">
-      <select id="categoryFilter" class="filter-select" onchange="blurSearchInput(); syncCategoryChipsUI(); filterProducts()">
+      <select id="categoryFilter" class="filter-select" onchange="blurSearchInput(); filterProducts()">
         <option value="all">Все категории</option>
       </select>
     </div>
@@ -1250,14 +1171,6 @@
       'XXXL': 8
     };
 
-    const TAG_TONE_PALETTE = [
-      { bg: 'rgba(69, 104, 156, 0.24)', border: 'rgba(116, 156, 214, 0.42)', color: '#b7d0f5' },
-      { bg: 'rgba(92, 122, 74, 0.24)', border: 'rgba(136, 174, 112, 0.42)', color: '#c4dfb2' },
-      { bg: 'rgba(156, 118, 66, 0.24)', border: 'rgba(210, 166, 104, 0.42)', color: '#ebd0a4' },
-      { bg: 'rgba(152, 74, 68, 0.24)', border: 'rgba(212, 116, 108, 0.42)', color: '#f0b8b3' },
-      { bg: 'rgba(116, 86, 148, 0.24)', border: 'rgba(166, 132, 204, 0.42)', color: '#d8c2f0' }
-    ];
-
     const CATALOG_CACHE_KEY = 'shmotshef_catalog_cache_v1';
     const CART_SNAPSHOTS_KEY = 'shmotshef_cart_snapshots_v1';
     const FAV_SNAPSHOTS_KEY = 'shmotshef_fav_snapshots_v1';
@@ -1288,47 +1201,6 @@
     let priceSortMode = 'shuffle';
 
     const CSV_URL = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vQd7Cly6op0lIJW7DB7ari7rIN9OP_Q_wt3xeykDCjahiyIBp4kY6qzsI-zLbcndE6BFzLntFgUWMek/pub?output=csv';
-
-    function hashTagValue(value) {
-      const str = String(value || '').trim().toUpperCase();
-      let hash = 0;
-      for (let i = 0; i < str.length; i++) {
-        hash = ((hash << 5) - hash + str.charCodeAt(i)) | 0;
-      }
-      return Math.abs(hash);
-    }
-
-    function getTagTone(value) {
-      const clean = String(value || '').trim();
-      if (!clean) return null;
-      const idx = hashTagValue(clean) % TAG_TONE_PALETTE.length;
-      return TAG_TONE_PALETTE[idx];
-    }
-
-    function applyTagToneStyle(el, value) {
-      if (!el) return;
-      const tone = getTagTone(value);
-      if (!tone) {
-        el.style.backgroundColor = '';
-        el.style.borderColor = '';
-        el.style.color = '';
-        return;
-      }
-      el.style.backgroundColor = tone.bg;
-      el.style.borderColor = tone.border;
-      el.style.color = tone.color;
-    }
-
-    function applyTagTonesInCatalogDOM() {
-      const catalogEl = document.getElementById('catalog');
-      if (!catalogEl) return;
-      catalogEl.querySelectorAll('.product-card').forEach(card => {
-        const sizeBadge = card.querySelector('.product-size');
-        if (sizeBadge) {
-          applyTagToneStyle(sizeBadge, sizeBadge.textContent);
-        }
-      });
-    }
 
     function trackCatalogEvent(eventName, meta = {}) {
       try {
@@ -1541,17 +1413,6 @@
       trackCatalogEvent('sort_price', { mode: priceSortMode });
     }
 
-    function syncFilterSelectsActiveState() {
-      const catSelect = document.getElementById('categoryFilter');
-      const sizeSelect = document.getElementById('sizeFilter');
-      if (catSelect) {
-        catSelect.classList.toggle('active-filter', catSelect.value !== 'all');
-      }
-      if (sizeSelect) {
-        sizeSelect.classList.toggle('active-filter', sizeSelect.value !== 'all');
-      }
-    }
-
     function updateFilterControlsUI() {
       const searchVal = document.getElementById('searchInput')?.value || '';
       const clearBtn = document.getElementById('clearSearchBtn');
@@ -1559,7 +1420,6 @@
         clearBtn.classList.toggle('visible', searchVal.length > 0);
       }
 
-      syncFilterSelectsActiveState();
       updateSortPriceUI();
 
       const active = currentTab === 'catalog' && hasActiveFilters();
@@ -1593,7 +1453,6 @@
     function resetAllFilters() {
       triggerHaptic('impact', 'light');
       resetFilters();
-      syncCategoryChipsUI();
       updateFilterControlsUI();
       filterProducts();
       trackCatalogEvent('reset_filters');
@@ -2247,13 +2106,11 @@
       if (sizeBadgeEl) {
         sizeBadgeEl.innerText = product.size || '';
         sizeBadgeEl.style.display = product.size ? 'inline-block' : 'none';
-        applyTagToneStyle(sizeBadgeEl, product.size);
       }
       if (catBadgeEl) {
         const catText = String(product.category || '').trim();
         catBadgeEl.textContent = catText;
         catBadgeEl.classList.toggle('visible', Boolean(catText));
-        applyTagToneStyle(catBadgeEl, catText);
       }
       if (sizeLineEl) {
         sizeLineEl.innerText = product.size ? `Размер: ${product.size}` : '';
@@ -2417,7 +2274,6 @@
       });
 
       catalogEl.appendChild(fragment);
-      applyTagTonesInCatalogDOM();
     }
 
     document.getElementById('catalog')?.addEventListener('click', (event) => {
@@ -2459,66 +2315,6 @@
       }
     });
 
-    function syncCategoryChipsUI() {
-      const currentCat = document.getElementById('categoryFilter')?.value || 'all';
-      const chipsWrap = document.getElementById('categoryChipsWrap');
-      if (!chipsWrap) return;
-
-      chipsWrap.querySelectorAll('.category-chip').forEach(chip => {
-        const val = chip.getAttribute('data-category');
-        const isActive = val === currentCat;
-        chip.classList.toggle('active', isActive);
-        if (isActive && val !== 'all') {
-          applyTagToneStyle(chip, val);
-        } else {
-          chip.style.backgroundColor = '';
-          chip.style.borderColor = '';
-          chip.style.color = '';
-        }
-      });
-    }
-
-    function renderCategoryChips(categories) {
-      const chipsWrap = document.getElementById('categoryChipsWrap');
-      if (!chipsWrap) return;
-
-      chipsWrap.innerHTML = '';
-      if (!categories || categories.length === 0) return;
-
-      const allChip = document.createElement('button');
-      allChip.type = 'button';
-      allChip.className = 'category-chip';
-      allChip.setAttribute('data-category', 'all');
-      allChip.textContent = 'Все';
-      chipsWrap.appendChild(allChip);
-
-      categories.forEach(cat => {
-        const chip = document.createElement('button');
-        chip.type = 'button';
-        chip.className = 'category-chip';
-        chip.setAttribute('data-category', cat);
-        chip.textContent = cat;
-        chipsWrap.appendChild(chip);
-      });
-
-      syncCategoryChipsUI();
-    }
-
-    document.getElementById('categoryChipsWrap')?.addEventListener('click', (event) => {
-      const chip = event.target.closest('.category-chip');
-      if (!chip) return;
-      const catVal = chip.getAttribute('data-category') || 'all';
-      const catSelect = document.getElementById('categoryFilter');
-      if (!catSelect) return;
-
-      blurSearchInput();
-      triggerHaptic('selection');
-      catSelect.value = catSelect.value === catVal && catVal !== 'all' ? 'all' : catVal;
-      syncCategoryChipsUI();
-      filterProducts();
-      trackCatalogEvent('select_category_chip', { category: catSelect.value });
-    });
-
     function populateFilterOptions() {
       try {
         const categories = [...new Set(allProducts.map(p => p.category).filter(Boolean))];
@@ -2541,8 +2337,6 @@
           });
           catSelect.value = categories.includes(currentCat) ? currentCat : 'all';
         }
-
-        renderCategoryChips(categories);
 
         const sizeSelect = document.getElementById('sizeFilter');
         if (sizeSelect) {
@@ -2740,7 +2534,7 @@
         row.innerHTML = `
           <div>
             <div style="font-size:0.85rem; font-weight:500;">${escapeHtml(product.title)}${sizeLabel}</div>
-            <div style="font-size:0.8rem; color:#ff7a3d; font-weight:600; font-variant-numeric:tabular-nums;">${escapeHtml(product.price || 0)} ЛЕЙ</div>
+            <div style="font-size:0.8rem; color:#8e8e93;">${escapeHtml(product.price || 0)} ЛЕЙ</div>
             ${!isAvailable ? `<div class="cart-item-sold-badge">Удалено из каталога / возможно продано</div>` : ''}
           </div>
           <button type="button" class="remove-item" onclick="removeFromCart('${escapeHtml(String(id))}')">Удалить</button>
@@ -2874,20 +2668,16 @@
       document.getElementById('tabFavorites').classList.toggle('active', tab === 'favorites');
 
       const searchBar = document.getElementById('searchBarContainer');
-      const chipsWrap = document.getElementById('categoryChipsWrap');
       const filters = document.getElementById('filtersContainer');
 
       if (tab === 'favorites') {
         if (searchBar) searchBar.style.display = 'none';
-        if (chipsWrap) chipsWrap.style.display = 'none';
         if (filters) filters.style.display = 'none';
       } else {
         if (searchBar) searchBar.style.display = 'block';
-        if (chipsWrap) chipsWrap.style.display = 'flex';
         if (filters) filters.style.display = 'grid';
       }
 
-      syncCategoryChipsUI();
       updateFilterControlsUI();
       updateFavoritesReminderUI();
       filterProducts();
