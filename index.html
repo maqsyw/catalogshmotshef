@@ -700,14 +700,12 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
-      gap: 12px;
-      margin-bottom: 14px;
+      margin-bottom: 16px;
     }
 
     .modal-title {
-      font-size: 1.05rem;
+      font-size: 1.1rem;
       font-weight: 600;
-      line-height: 1.3;
     }
 
     .modal-close {
@@ -718,7 +716,6 @@
       cursor: pointer;
       line-height: 1;
       padding: 2px 6px;
-      flex-shrink: 0;
     }
 
     /* Шторка быстрого просмотра товара */
@@ -742,15 +739,21 @@
     .quick-view-meta {
       display: flex;
       justify-content: space-between;
-      align-items: center;
+      align-items: flex-start;
       gap: 12px;
       margin-bottom: 14px;
     }
 
-    .quick-view-size-label {
-      font-size: 0.88rem;
-      font-weight: 500;
+    .quick-view-title {
+      font-size: 1rem;
+      font-weight: 600;
+      line-height: 1.35;
+    }
+
+    .quick-view-sub {
+      font-size: 0.78rem;
       color: var(--text-muted);
+      margin-top: 4px;
     }
 
     .quick-view-price {
@@ -989,16 +992,19 @@
   <div id="quickViewModal" class="modal-overlay" onclick="closeQuickViewModal(event)">
     <div class="modal-content" onclick="event.stopPropagation()">
       <div class="modal-header">
-        <div class="modal-title" id="qvHeaderTitle">Просмотр вещи</div>
+        <div class="modal-title" id="qvHeaderCategory">Просмотр вещи</div>
         <button class="modal-close" onclick="closeQuickViewDirect()">&times;</button>
       </div>
       <div class="quick-view-image-wrap">
         <img id="qvImage" class="quick-view-image" src="" alt="" onerror="this.src='https://via.placeholder.com/300x400?text=No+Photo'">
-        <span id="qvSizeBadge" class="product-size"></span>
+        <span id="qvSize" class="product-size"></span>
         <button id="qvLikeBtn" class="like-btn" onclick="toggleQuickViewFavorite()">♥</button>
       </div>
       <div class="quick-view-meta">
-        <div id="qvSizeLine" class="quick-view-size-label"></div>
+        <div>
+          <div id="qvTitle" class="quick-view-title"></div>
+          <div id="qvSub" class="quick-view-sub"></div>
+        </div>
         <div id="qvPrice" class="quick-view-price"></div>
       </div>
       <div class="quick-view-actions">
@@ -1057,13 +1063,6 @@
     const CATALOG_CACHE_KEY = 'shmotshef_catalog_cache_v1';
     const DELIVERY_PREF_KEY = 'shmotshef_delivery_method_v1';
     const SORT_MODES = ['shuffle', 'asc', 'desc'];
-
-    const PAPER_PLANE_SVG = `
-      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-        <line x1="22" y1="2" x2="11" y2="13"></line>
-        <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
-      </svg>
-    `;
 
     let allProducts = [];
     let isCatalogLoading = true;
@@ -1831,24 +1830,29 @@
       quickViewProductId = String(product.id);
       trackCatalogEvent('open_quick_view', { id: product.id });
 
-      const headerTitleEl = document.getElementById('qvHeaderTitle');
+      const headerCatEl = document.getElementById('qvHeaderCategory');
       const imgEl = document.getElementById('qvImage');
-      const sizeBadgeEl = document.getElementById('qvSizeBadge');
-      const sizeLineEl = document.getElementById('qvSizeLine');
+      const sizeEl = document.getElementById('qvSize');
+      const titleEl = document.getElementById('qvTitle');
+      const subEl = document.getElementById('qvSub');
       const priceEl = document.getElementById('qvPrice');
       const postBtn = document.getElementById('qvPostBtn');
 
-      if (headerTitleEl) headerTitleEl.innerText = product.title || 'Без названия';
+      if (headerCatEl) headerCatEl.innerText = product.category || 'Просмотр вещи';
       if (imgEl) {
         imgEl.src = product.photo || '';
         imgEl.alt = product.title || '';
       }
-      if (sizeBadgeEl) {
-        sizeBadgeEl.innerText = product.size || '';
-        sizeBadgeEl.style.display = product.size ? 'inline-block' : 'none';
+      if (sizeEl) {
+        sizeEl.innerText = product.size || '';
+        sizeEl.style.display = product.size ? 'inline-block' : 'none';
       }
-      if (sizeLineEl) {
-        sizeLineEl.innerText = product.size ? `Размер: ${product.size}` : '';
+      if (titleEl) titleEl.innerText = product.title || 'Без названия';
+      if (subEl) {
+        const parts = [];
+        if (product.category) parts.push(product.category);
+        if (product.size) parts.push(`Размер: ${product.size}`);
+        subEl.innerText = parts.join(' • ');
       }
       if (priceEl) priceEl.innerText = `${product.price || '0'} ЛЕЙ`;
       if (postBtn) {
@@ -1994,7 +1998,11 @@
             <div class="product-links">
               <a class="post-link" style="${hasLink ? '' : 'opacity:0.45;pointer-events:none;'}" href="#">${postLabel}</a>
               <button type="button" class="share-mini-btn" aria-label="Поделиться">
-                ${PAPER_PLANE_SVG}
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/>
+                  <polyline points="16 6 12 2 8 6"/>
+                  <line x1="12" y1="2" x2="12" y2="15"/>
+                </svg>
               </button>
             </div>
             <div class="product-footer">
@@ -2435,6 +2443,7 @@
       const filters = document.getElementById('filtersContainer');
 
       if (tab === 'favorites') {
+        resetFilters();
         if (searchBar) searchBar.style.display = 'none';
         if (chipsWrap) chipsWrap.style.display = 'none';
         if (filters) filters.style.display = 'none';
