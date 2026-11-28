@@ -84,15 +84,47 @@
       text-shadow: 0 2px 14px rgba(0, 0, 0, 0.5);
     }
 
-    header p {
-      font-size: 0.67rem;
-      color: var(--champagne);
-      margin-top: 9px;
-      padding-top: 8px;
-      border-top: 1px solid rgba(255, 255, 255, 0.065);
-      letter-spacing: 0.2em;
+header h1 {
+      font-size: 1.18rem;
+      font-weight: 700;
+      letter-spacing: 0.22em;
       text-transform: uppercase;
-      font-weight: 600;
+      color: var(--text-main);
+      text-shadow: 0 2px 14px rgba(0, 0, 0, 0.5);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      perspective: 420px;
+    }
+
+    .steak-coin {
+      display: inline-block;
+      font-size: 1.05em;
+      line-height: 1;
+      letter-spacing: normal;
+      transform-style: preserve-3d;
+      will-change: transform;
+      filter: drop-shadow(0 4px 10px rgba(229, 198, 151, 0.22));
+      animation: steakCoinSpin 3.4s cubic-bezier(0.45, 0.05, 0.55, 0.95) infinite;
+    }
+
+    @keyframes steakCoinSpin {
+      0% {
+        transform: translateY(0px) rotateY(0deg) scale(1);
+      }
+      50% {
+        transform: translateY(-2.5px) rotateY(180deg) scale(1.06);
+      }
+      100% {
+        transform: translateY(0px) rotateY(360deg) scale(1);
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .steak-coin {
+        animation: none;
+      }
     }
 
     .toast-banner {
@@ -1190,10 +1222,10 @@
   <div id="toastBanner" class="toast-banner">Для просмотра сверни каталог👆🏻
 Пост успешно открыт✅</div>
 
-  <header>
-    <h1>ОДЕЖДА У ШЕФА🥩</h1>
-    <p>2HAND &amp; NEW CLOTHES</p>
-  </header>
+<header>
+  <h1>ОДЕЖДА У ШЕФА<span class="steak-coin" aria-hidden="true">🥩</span></h1>
+  <p>2HAND &amp; NEW CLOTHES</p>
+</header>
 
   <div class="nav-tabs">
     <button class="tab-btn active" id="tabCatalog" onclick="switchTab('catalog')">Каталог (<span id="catalogCount">0</span>)</button>
