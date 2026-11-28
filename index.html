@@ -288,6 +288,7 @@
       aspect-ratio: 3 / 4;
       background-color: #1a1a1c;
       overflow: hidden;
+      cursor: pointer;
     }
 
     .product-image {
@@ -322,6 +323,7 @@
       justify-content: center;
       cursor: pointer;
       color: #fff;
+      z-index: 2;
     }
 
     .like-btn.liked {
@@ -341,6 +343,14 @@
       font-size: 0.85rem;
       font-weight: 500;
       line-height: 1.3;
+      cursor: pointer;
+    }
+
+    .product-links {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
     }
 
     .post-link {
@@ -350,6 +360,24 @@
       cursor: pointer;
       display: inline-block;
       transition: opacity 0.2s;
+    }
+
+    .share-mini-btn {
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid var(--border-color);
+      color: var(--text-muted);
+      border-radius: 8px;
+      width: 26px;
+      height: 26px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .share-mini-btn:active {
+      transform: scale(0.95);
     }
 
     .product-footer {
@@ -473,7 +501,7 @@
     .modal-content {
       background-color: #141416;
       width: 100%;
-      max-height: 85vh;
+      max-height: 88vh;
       border-top-left-radius: 24px;
       border-top-right-radius: 24px;
       padding: 24px;
@@ -500,6 +528,79 @@
       color: var(--text-muted);
       font-size: 1.5rem;
       cursor: pointer;
+      line-height: 1;
+    }
+
+    /* Шторка быстрого просмотра товара */
+    .quick-view-image-wrap {
+      position: relative;
+      width: 100%;
+      max-height: 52vh;
+      aspect-ratio: 3 / 4;
+      background-color: #1a1a1c;
+      border-radius: 16px;
+      overflow: hidden;
+      margin-bottom: 14px;
+    }
+
+    .quick-view-image {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .quick-view-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .quick-view-title {
+      font-size: 1rem;
+      font-weight: 600;
+      line-height: 1.35;
+    }
+
+    .quick-view-sub {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      margin-top: 4px;
+    }
+
+    .quick-view-price {
+      font-size: 1.05rem;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .quick-view-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .quick-view-secondary-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .secondary-sheet-btn {
+      padding: 11px 12px;
+      background-color: #1a1a1c;
+      color: var(--text-main);
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      text-align: center;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
     }
 
     .cart-items-list {
@@ -663,6 +764,36 @@
     <div class="cart-action-text">Корзина</div>
   </div>
 
+  <!-- Шторка быстрого просмотра вещи -->
+  <div id="quickViewModal" class="modal-overlay" onclick="closeQuickViewModal(event)">
+    <div class="modal-content" onclick="event.stopPropagation()">
+      <div class="modal-header">
+        <div class="modal-title" id="qvHeaderCategory">Просмотр вещи</div>
+        <button class="modal-close" onclick="closeQuickViewDirect()">&times;</button>
+      </div>
+      <div class="quick-view-image-wrap">
+        <img id="qvImage" class="quick-view-image" src="" alt="" onerror="this.src='https://via.placeholder.com/300x400?text=No+Photo'">
+        <span id="qvSize" class="product-size"></span>
+        <button id="qvLikeBtn" class="like-btn" onclick="toggleQuickViewFavorite()">♥</button>
+      </div>
+      <div class="quick-view-meta">
+        <div>
+          <div id="qvTitle" class="quick-view-title"></div>
+          <div id="qvSub" class="quick-view-sub"></div>
+        </div>
+        <div id="qvPrice" class="quick-view-price"></div>
+      </div>
+      <div class="quick-view-actions">
+        <button id="qvCartBtn" class="action-btn" onclick="toggleQuickViewCart()">В корзину</button>
+        <div class="quick-view-secondary-row">
+          <button type="button" id="qvPostBtn" class="secondary-sheet-btn" onclick="openQuickViewPost()">Открыть пост ↗</button>
+          <button type="button" class="secondary-sheet-btn" onclick="shareQuickViewProduct()">Поделиться</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Модальное окно корзины -->
   <div id="cartModal" class="modal-overlay" onclick="closeCartModal(event)">
     <div class="modal-content" onclick="event.stopPropagation()">
       <div class="modal-header">
@@ -680,7 +811,7 @@
           type="text"
           id="orderCommentInput"
           class="order-comment-input"
-          placeholder="Комментарий: рост/вес, район или адрес доставки..."
+          placeholder="Комментарий к заказу"
         />
       </div>
       <button class="checkout-btn" onclick="sendOrderToManager()">Оформить заказ</button>
@@ -712,6 +843,7 @@
     let favorites = [];
     let currentTab = 'catalog';
     let openedPostId = null;
+    let quickViewProductId = null;
     let audioCtx = null;
     let toastTimeoutId = null;
     let selectedDeliveryMethod = 'Встреча в Кишинёве';
@@ -1069,44 +1201,186 @@
 
     function syncCardStateInDOM(id) {
       const catalogEl = document.getElementById('catalog');
-      if (!catalogEl) return;
+      if (catalogEl) {
+        const safeId = String(id).replace(/"/g, '\\"');
+        const card = catalogEl.querySelector(`.product-card[data-product-id="${safeId}"]`);
+        if (card) {
+          const isLiked = favorites.includes(id);
+          const inCart = cart.includes(id);
+          const isOpened = openedPostId === id;
 
-      const safeId = String(id).replace(/"/g, '\\"');
-      const card = catalogEl.querySelector(`.product-card[data-product-id="${safeId}"]`);
-      if (!card) return;
+          const likeBtn = card.querySelector('.like-btn');
+          if (likeBtn) {
+            likeBtn.classList.toggle('liked', isLiked);
+          }
 
-      const isLiked = favorites.includes(id);
-      const inCart = cart.includes(id);
-      const isOpened = openedPostId === id;
+          const cartBtn = card.querySelector('.action-btn');
+          if (cartBtn) {
+            cartBtn.classList.toggle('in-cart', inCart);
+            cartBtn.innerText = inCart ? 'В корзине ✓' : 'В корзину';
+          }
 
-      const likeBtn = card.querySelector('.like-btn');
-      if (likeBtn) {
-        likeBtn.classList.toggle('liked', isLiked);
+          const postLink = card.querySelector('.post-link');
+          if (postLink) {
+            postLink.innerText = isOpened ? 'Открыто ↗' : 'Смотреть пост ↗';
+          }
+        }
       }
 
-      const cartBtn = card.querySelector('.action-btn');
-      if (cartBtn) {
-        cartBtn.classList.toggle('in-cart', inCart);
-        cartBtn.innerText = inCart ? 'В корзине ✓' : 'В корзину';
-      }
-
-      const postLink = card.querySelector('.post-link');
-      if (postLink) {
-        postLink.innerText = isOpened ? 'Открыто ↗' : 'Смотреть пост ↗';
+      if (quickViewProductId === id) {
+        syncQuickViewState();
       }
     }
 
     function syncAllOpenedPostLinksInDOM() {
       const catalogEl = document.getElementById('catalog');
-      if (!catalogEl) return;
+      if (catalogEl) {
+        catalogEl.querySelectorAll('.product-card').forEach(card => {
+          const cardId = card.getAttribute('data-product-id');
+          const postLink = card.querySelector('.post-link');
+          if (postLink) {
+            postLink.innerText = cardId === openedPostId ? 'Открыто ↗' : 'Смотреть пост ↗';
+          }
+        });
+      }
 
-      catalogEl.querySelectorAll('.product-card').forEach(card => {
-        const cardId = card.getAttribute('data-product-id');
-        const postLink = card.querySelector('.post-link');
-        if (postLink) {
-          postLink.innerText = cardId === openedPostId ? 'Открыто ↗' : 'Смотреть пост ↗';
-        }
-      });
+      if (quickViewProductId) {
+        syncQuickViewState();
+      }
+    }
+
+    function shareProduct(id) {
+      blurSearchInput();
+      triggerHaptic('impact', 'light');
+
+      const product = allProducts.find(p => String(p.id) === String(id));
+      if (!product) return;
+
+      const hasValidLink = product.post_link && product.post_link !== '#';
+      const shareSummary = `${product.title} • Размер: ${product.size || 'уточнить'} • ${product.price || '0'} ЛЕЙ`;
+      const shareFullText = hasValidLink
+        ? `${shareSummary}\n${product.post_link}`
+        : shareSummary;
+
+      if (window.Telegram && window.Telegram.WebApp && window.Telegram.WebApp.openTelegramLink && hasValidLink) {
+        const shareUrl = `https://t.me/share/url?url=${encodeURIComponent(product.post_link)}&text=${encodeURIComponent(shareSummary)}`;
+        window.Telegram.WebApp.openTelegramLink(shareUrl);
+        return;
+      }
+
+      if (navigator.share) {
+        navigator.share({
+          title: product.title,
+          text: shareSummary,
+          url: hasValidLink ? product.post_link : undefined
+        }).catch(() => {});
+        return;
+      }
+
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(shareFullText)
+          .then(() => showToast("Ссылка и описание скопированы 📋"))
+          .catch(() => showToast("Не удалось скопировать ссылку"));
+      }
+    }
+
+    /* Шторка быстрого просмотра */
+    function openQuickView(id) {
+      blurSearchInput();
+      const product = allProducts.find(p => String(p.id) === String(id));
+      if (!product) return;
+
+      triggerHaptic('impact', 'light');
+      quickViewProductId = String(product.id);
+
+      const headerCatEl = document.getElementById('qvHeaderCategory');
+      const imgEl = document.getElementById('qvImage');
+      const sizeEl = document.getElementById('qvSize');
+      const titleEl = document.getElementById('qvTitle');
+      const subEl = document.getElementById('qvSub');
+      const priceEl = document.getElementById('qvPrice');
+      const postBtn = document.getElementById('qvPostBtn');
+
+      if (headerCatEl) headerCatEl.innerText = product.category || 'Просмотр вещи';
+      if (imgEl) {
+        imgEl.src = product.photo || '';
+        imgEl.alt = product.title || '';
+      }
+      if (sizeEl) {
+        sizeEl.innerText = product.size || '';
+        sizeEl.style.display = product.size ? 'inline-block' : 'none';
+      }
+      if (titleEl) titleEl.innerText = product.title || 'Без названия';
+      if (subEl) {
+        const parts = [];
+        if (product.category) parts.push(product.category);
+        if (product.size) parts.push(`Размер: ${product.size}`);
+        subEl.innerText = parts.join(' • ');
+      }
+      if (priceEl) priceEl.innerText = `${product.price || '0'} ЛЕЙ`;
+      if (postBtn) {
+        const hasLink = product.post_link && product.post_link !== '#';
+        postBtn.style.opacity = hasLink ? '1' : '0.45';
+        postBtn.disabled = !hasLink;
+      }
+
+      syncQuickViewState();
+
+      const modal = document.getElementById('quickViewModal');
+      if (modal) modal.classList.add('open');
+    }
+
+    function syncQuickViewState() {
+      if (!quickViewProductId) return;
+      const isLiked = favorites.includes(quickViewProductId);
+      const inCart = cart.includes(quickViewProductId);
+      const isOpened = openedPostId === quickViewProductId;
+
+      const likeBtn = document.getElementById('qvLikeBtn');
+      if (likeBtn) likeBtn.classList.toggle('liked', isLiked);
+
+      const cartBtn = document.getElementById('qvCartBtn');
+      if (cartBtn) {
+        cartBtn.classList.toggle('in-cart', inCart);
+        cartBtn.innerText = inCart ? 'В корзине ✓' : 'В корзину';
+      }
+
+      const postBtn = document.getElementById('qvPostBtn');
+      if (postBtn) {
+        postBtn.innerText = isOpened ? 'Открыто ↗' : 'Открыть пост ↗';
+      }
+    }
+
+    function closeQuickViewModal() {
+      const modal = document.getElementById('quickViewModal');
+      if (modal) modal.classList.remove('open');
+      quickViewProductId = null;
+    }
+
+    function closeQuickViewDirect() {
+      closeQuickViewModal();
+    }
+
+    function toggleQuickViewFavorite() {
+      if (!quickViewProductId) return;
+      toggleFavorite(quickViewProductId);
+    }
+
+    function toggleQuickViewCart() {
+      if (!quickViewProductId) return;
+      toggleCart(quickViewProductId);
+    }
+
+    function openQuickViewPost() {
+      if (!quickViewProductId) return;
+      const product = allProducts.find(p => String(p.id) === String(quickViewProductId));
+      if (!product) return;
+      openPostAndClose(product.id, product.post_link);
+    }
+
+    function shareQuickViewProduct() {
+      if (!quickViewProductId) return;
+      shareProduct(quickViewProductId);
     }
 
     function renderProducts(products) {
@@ -1148,17 +1422,24 @@
         card.className = 'product-card';
         card.setAttribute('data-product-id', String(item.id));
         card.innerHTML = `
-          <div class="image-container">
+          <div class="image-container" onclick="openQuickView('${item.id}')">
             <img class="product-image" src="${item.photo || ''}" alt="${item.title || ''}" onerror="this.src='https://via.placeholder.com/300x400?text=No+Photo'">
             <span class="product-size">${item.size || ''}</span>
-            <button class="like-btn ${isLiked ? 'liked' : ''}" onclick="toggleFavorite('${item.id}')">♥</button>
+            <button class="like-btn ${isLiked ? 'liked' : ''}" onclick="event.stopPropagation(); toggleFavorite('${item.id}')">♥</button>
           </div>
           <div class="product-details">
-            <div class="product-title">${item.title || 'Без названия'}</div>
+            <div class="product-title" onclick="openQuickView('${item.id}')">${item.title || 'Без названия'}</div>
             <div class="product-links">
               <a class="post-link" onclick="openPostAndClose('${item.id}', '${item.post_link || '#'}', this)">
                 ${isOpened ? 'Открыто ↗' : 'Смотреть пост ↗'}
               </a>
+              <button type="button" class="share-mini-btn" aria-label="Поделиться" onclick="shareProduct('${item.id}')">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/>
+                  <polyline points="16 6 12 2 8 6"/>
+                  <line x1="12" y1="2" x2="12" y2="15"/>
+                </svg>
+              </button>
             </div>
             <div class="product-footer">
               <div class="product-price">${item.price || '0'} ЛЕЙ</div>
@@ -1289,6 +1570,7 @@
 
       if (currentTab === 'favorites') {
         filterProducts();
+        if (quickViewProductId === id) syncQuickViewState();
       } else {
         syncCardStateInDOM(id);
       }
