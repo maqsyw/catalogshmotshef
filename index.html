@@ -145,6 +145,44 @@
       display: flex;
     }
 
+    /* Быстрые чипсы категорий */
+    .category-chips-wrap {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+      margin-bottom: 12px;
+      scrollbar-width: none;
+      -ms-overflow-style: none;
+    }
+
+    .category-chips-wrap::-webkit-scrollbar {
+      display: none;
+    }
+
+    .category-chip {
+      flex-shrink: 0;
+      padding: 7px 13px;
+      border-radius: 999px;
+      background-color: var(--card-bg);
+      border: 1px solid var(--border-color);
+      color: var(--text-muted);
+      font-size: 0.76rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease, transform 0.14s ease;
+    }
+
+    .category-chip:active {
+      transform: scale(0.95);
+    }
+
+    .category-chip.active {
+      background-color: var(--accent-color);
+      color: var(--bg-color);
+      border-color: var(--accent-color);
+    }
+
     .filters-section {
       display: grid;
       grid-template-columns: 1fr 1fr auto;
@@ -903,9 +941,11 @@
     </form>
   </div>
 
+  <div id="categoryChipsWrap" class="category-chips-wrap" aria-label="Быстрые категории"></div>
+
   <div class="filters-section" id="filtersContainer">
     <div class="filter-group">
-      <select id="categoryFilter" class="filter-select" onchange="blurSearchInput(); filterProducts()">
+      <select id="categoryFilter" class="filter-select" onchange="blurSearchInput(); syncCategoryChipsUI(); filterProducts()">
         <option value="all">Все категории</option>
       </select>
     </div>
@@ -965,7 +1005,10 @@
         <button id="qvCartBtn" class="action-btn quick-view-primary-btn" onclick="toggleQuickViewCart()">В корзину</button>
         <div class="quick-view-secondary-row">
           <button type="button" id="qvPostBtn" class="secondary-sheet-btn" onclick="openQuickViewPost()">Открыть пост ↗</button>
-          <button type="button" class="secondary-sheet-btn" onclick="shareQuickViewProduct()">Поделиться</button>
+          <button type="button" class="secondary-sheet-btn" onclick="shareQuickViewProduct()">
+            <span id="qvShareIcon"></span>
+            <span>Поделиться</span>
+          </button>
         </div>
       </div>
     </div>
@@ -1019,9 +1062,8 @@
     const SORT_MODES = ['shuffle', 'asc', 'desc'];
 
     const PAPER_PLANE_SVG = `
-      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-        <line x1="22" y1="2" x2="11" y2="13"></line>
-        <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+        <path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"></path>
       </svg>
     `;
 
@@ -1229,6 +1271,7 @@
     function resetAllFilters() {
       triggerHaptic('impact', 'light');
       resetFilters();
+      syncCategoryChipsUI();
       updateFilterControlsUI();
       filterProducts();
       trackCatalogEvent('reset_filters');
@@ -2021,6 +2064,58 @@
       }
     });
 
+    function syncCategoryChipsUI() {
+      const currentCat = document.getElementById('categoryFilter')?.value || 'all';
+      const chipsWrap = document.getElementById('categoryChipsWrap');
+      if (!chipsWrap) return;
+
+      chipsWrap.querySelectorAll('.category-chip').forEach(chip => {
+        const val = chip.getAttribute('data-category');
+        chip.classList.toggle('active', val === currentCat);
+      });
+    }
+
+    function renderCategoryChips(categories) {
+      const chipsWrap = document.getElementById('categoryChipsWrap');
+      if (!chipsWrap) return;
+
+      chipsWrap.innerHTML = '';
+      if (!categories || categories.length === 0) return;
+
+      const allChip = document.createElement('button');
+      allChip.type = 'button';
+      allChip.className = 'category-chip';
+      allChip.setAttribute('data-category', 'all');
+      allChip.textContent = 'Все';
+      chipsWrap.appendChild(allChip);
+
+      categories.forEach(cat => {
+        const chip = document.createElement('button');
+        chip.type = 'button';
+        chip.className = 'category-chip';
+        chip.setAttribute('data-category', cat);
+        chip.textContent = cat;
+        chipsWrap.appendChild(chip);
+      });
+
+      syncCategoryChipsUI();
+    }
+
+    document.getElementById('categoryChipsWrap')?.addEventListener('click', (event) => {
+      const chip = event.target.closest('.category-chip');
+      if (!chip) return;
+      const catVal = chip.getAttribute('data-category') || 'all';
+      const catSelect = document.getElementById('categoryFilter');
+      if (!catSelect) return;
+
+      blurSearchInput();
+      triggerHaptic('selection');
+      catSelect.value = catSelect.value === catVal && catVal !== 'all' ? 'all' : catVal;
+      syncCategoryChipsUI();
+      filterProducts();
+      trackCatalogEvent('select_category_chip', { category: catSelect.value });
+    });
+
     function populateFilterOptions() {
       try {
         const categories = [...new Set(allProducts.map(p => p.category).filter(Boolean))];
@@ -2043,6 +2138,8 @@
           });
           catSelect.value = categories.includes(currentCat) ? currentCat : 'all';
         }
+
+        renderCategoryChips(categories);
 
         const sizeSelect = document.getElementById('sizeFilter');
         if (sizeSelect) {
@@ -2350,16 +2447,20 @@
       document.getElementById('tabFavorites').classList.toggle('active', tab === 'favorites');
 
       const searchBar = document.getElementById('searchBarContainer');
+      const chipsWrap = document.getElementById('categoryChipsWrap');
       const filters = document.getElementById('filtersContainer');
 
       if (tab === 'favorites') {
         if (searchBar) searchBar.style.display = 'none';
+        if (chipsWrap) chipsWrap.style.display = 'none';
         if (filters) filters.style.display = 'none';
       } else {
         if (searchBar) searchBar.style.display = 'block';
+        if (chipsWrap) chipsWrap.style.display = 'flex';
         if (filters) filters.style.display = 'grid';
       }
 
+      syncCategoryChipsUI();
       updateFilterControlsUI();
       updateFavoritesReminderUI();
       filterProducts();
@@ -2431,6 +2532,9 @@
     }
 
     // Старт
+    const qvShareIconEl = document.getElementById('qvShareIcon');
+    if (qvShareIconEl) qvShareIconEl.innerHTML = PAPER_PLANE_SVG;
+
     loadStorageData();
     const initialCached = loadCatalogCache();
     if (initialCached) {
