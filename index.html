@@ -29,6 +29,10 @@
       padding-bottom: 100px;
     }
 
+    body.modal-open {
+      overflow: hidden;
+    }
+
     header {
       margin-bottom: 20px;
       text-align: center;
@@ -154,12 +158,19 @@
 
     .reset-filters-bar {
       display: none;
-      justify-content: flex-end;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
       margin-bottom: 16px;
     }
 
     .reset-filters-bar.visible {
       display: flex;
+    }
+
+    .active-filters-label {
+      font-size: 0.75rem;
+      color: var(--text-muted);
     }
 
     .reset-filters-btn {
@@ -171,6 +182,7 @@
       font-size: 0.76rem;
       font-weight: 600;
       cursor: pointer;
+      flex-shrink: 0;
     }
 
     .reset-filters-btn.primary {
@@ -366,9 +378,9 @@
       background: rgba(255, 255, 255, 0.06);
       border: 1px solid var(--border-color);
       color: var(--text-muted);
-      border-radius: 8px;
-      width: 26px;
-      height: 26px;
+      border-radius: 9px;
+      width: 30px;
+      height: 30px;
       display: inline-flex;
       align-items: center;
       justify-content: center;
@@ -582,8 +594,9 @@
     }
 
     .quick-view-primary-btn {
-      padding: 12px 14px;
+      padding: 13px 16px;
       font-size: 0.85rem;
+      font-weight: 700;
     }
 
     .quick-view-secondary-row {
@@ -755,6 +768,7 @@
   </div>
 
   <div id="resetFiltersBar" class="reset-filters-bar">
+    <span id="activeFiltersLabel" class="active-filters-label">Применены фильтры</span>
     <button type="button" class="reset-filters-btn" onclick="resetAllFilters()">Сбросить всё</button>
   </div>
 
@@ -877,6 +891,18 @@
       return '#';
     }
 
+    function getActiveFilterSummary() {
+      const searchVal = document.getElementById('searchInput')?.value.trim() || '';
+      const catVal = document.getElementById('categoryFilter')?.value || 'all';
+      const sizeVal = document.getElementById('sizeFilter')?.value || 'all';
+
+      const parts = [];
+      if (searchVal) parts.push(`«${searchVal}»`);
+      if (catVal !== 'all') parts.push(catVal);
+      if (sizeVal !== 'all') parts.push(`размер ${sizeVal}`);
+      return parts.join(' • ');
+    }
+
     function hasActiveFilters() {
       const searchVal = document.getElementById('searchInput')?.value.trim() || '';
       const catVal = document.getElementById('categoryFilter')?.value || 'all';
@@ -891,9 +917,16 @@
         clearBtn.classList.toggle('visible', searchVal.length > 0);
       }
 
+      const active = currentTab === 'catalog' && hasActiveFilters();
       const resetBar = document.getElementById('resetFiltersBar');
+      const summaryEl = document.getElementById('activeFiltersLabel');
+
       if (resetBar) {
-        resetBar.classList.toggle('visible', currentTab === 'catalog' && hasActiveFilters());
+        resetBar.classList.toggle('visible', active);
+      }
+      if (summaryEl && active) {
+        const summary = getActiveFilterSummary();
+        summaryEl.textContent = summary ? `Фильтры: ${summary}` : 'Применены фильтры';
       }
     }
 
@@ -1084,6 +1117,12 @@
       }
     }
 
+    function syncBodyModalLock() {
+      const isCartOpen = document.getElementById('cartModal')?.classList.contains('open');
+      const isQvOpen = document.getElementById('quickViewModal')?.classList.contains('open');
+      document.body.classList.toggle('modal-open', Boolean(isCartOpen || isQvOpen));
+    }
+
     function syncBackButton() {
       const backBtn = window.Telegram?.WebApp?.BackButton;
       if (!backBtn) return;
@@ -1113,6 +1152,16 @@
         window.Telegram?.WebApp?.close();
       } catch (e) {}
     }
+
+    document.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape') {
+        if (document.getElementById('cartModal')?.classList.contains('open')) {
+          closeCartModalDirect();
+        } else if (document.getElementById('quickViewModal')?.classList.contains('open')) {
+          closeQuickViewDirect();
+        }
+      }
+    });
 
     function loadStorageData() {
       try {
@@ -1460,6 +1509,7 @@
       const modal = document.getElementById('quickViewModal');
       if (modal) {
         modal.classList.add('open');
+        syncBodyModalLock();
         syncBackButton();
       }
     }
@@ -1489,6 +1539,7 @@
       const modal = document.getElementById('quickViewModal');
       if (modal) modal.classList.remove('open');
       quickViewProductId = null;
+      syncBodyModalLock();
       syncBackButton();
     }
 
@@ -1856,6 +1907,7 @@
       const modal = document.getElementById('cartModal');
       if (modal) {
         modal.classList.add('open');
+        syncBodyModalLock();
         syncBackButton();
       }
     }
@@ -1863,6 +1915,7 @@
     function closeCartModal() {
       const modal = document.getElementById('cartModal');
       if (modal) modal.classList.remove('open');
+      syncBodyModalLock();
       syncBackButton();
     }
 
