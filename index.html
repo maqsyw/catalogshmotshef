@@ -9,10 +9,13 @@
     :root {
       --bg-color: #0b0b0c;
       --card-bg: #141416;
+      --elevated-bg: #1a1a1e;
       --accent-color: #f3f3f3;
       --text-main: #ffffff;
       --text-muted: #8e8e93;
-      --border-color: rgba(255, 255, 255, 0.08);
+      --border-color: rgba(255, 255, 255, 0.09);
+      --border-strong: rgba(255, 255, 255, 0.16);
+      --shadow-float: 0 10px 28px rgba(0, 0, 0, 0.62);
       --safe-bottom: env(safe-area-inset-bottom, 0px);
       --safe-top: env(safe-area-inset-top, 0px);
     }
@@ -28,7 +31,7 @@
     body {
       background-color: var(--bg-color);
       color: var(--text-main);
-      padding: calc(16px + var(--safe-top)) 16px calc(108px + var(--safe-bottom));
+      padding: calc(14px + var(--safe-top)) 16px calc(108px + var(--safe-bottom));
     }
 
     body.modal-open {
@@ -36,24 +39,31 @@
     }
 
     header {
-      margin-bottom: 20px;
+      margin-bottom: 16px;
       text-align: center;
-      padding-top: 8px;
+      padding: 12px 14px 13px;
+      background-color: var(--card-bg);
+      border: 1px solid var(--border-color);
+      border-radius: 16px;
+      position: relative;
     }
 
     header h1 {
-      font-size: 1.25rem;
-      font-weight: 600;
-      letter-spacing: 0.15em;
+      font-size: 1.18rem;
+      font-weight: 700;
+      letter-spacing: 0.16em;
       text-transform: uppercase;
     }
 
     header p {
-      font-size: 0.75rem;
+      font-size: 0.7rem;
       color: var(--text-muted);
-      margin-top: 6px;
-      letter-spacing: 0.05em;
+      margin-top: 7px;
+      padding-top: 7px;
+      border-top: 1px solid rgba(255, 255, 255, 0.06);
+      letter-spacing: 0.12em;
       text-transform: uppercase;
+      font-weight: 600;
     }
 
     .toast-banner {
@@ -61,11 +71,11 @@
       top: calc(16px + var(--safe-top));
       left: 16px;
       right: 16px;
-      background-color: #1f1f23;
+      background-color: var(--elevated-bg);
       color: #ffffff;
       padding: 14px 16px;
       border-radius: 14px;
-      border: 1px solid rgba(255, 255, 255, 0.2);
+      border: 1px solid var(--border-strong);
       font-size: 0.82rem;
       font-weight: 500;
       line-height: 1.45;
@@ -73,13 +83,13 @@
       text-align: center;
       z-index: 999;
       display: none;
-      box-shadow: 0 8px 24px rgba(0,0,0,0.6);
+      box-shadow: var(--shadow-float);
     }
 
     .nav-tabs {
       display: flex;
       gap: 8px;
-      margin-bottom: 14px;
+      margin-bottom: 12px;
     }
 
     .tab-btn {
@@ -120,6 +130,11 @@
       border-radius: 12px;
       font-size: 0.85rem;
       outline: none;
+      transition: border-color 0.2s ease;
+    }
+
+    .search-input:focus {
+      border-color: var(--border-strong);
     }
 
     .clear-search-btn {
@@ -145,44 +160,6 @@
       display: flex;
     }
 
-    /* Быстрые чипсы категорий */
-    .category-chips-wrap {
-      display: flex;
-      gap: 8px;
-      overflow-x: auto;
-      padding-bottom: 4px;
-      margin-bottom: 12px;
-      scrollbar-width: none;
-      -ms-overflow-style: none;
-    }
-
-    .category-chips-wrap::-webkit-scrollbar {
-      display: none;
-    }
-
-    .category-chip {
-      flex-shrink: 0;
-      padding: 7px 13px;
-      border-radius: 999px;
-      background-color: var(--card-bg);
-      border: 1px solid var(--border-color);
-      color: var(--text-muted);
-      font-size: 0.76rem;
-      font-weight: 600;
-      cursor: pointer;
-      transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease, transform 0.14s ease;
-    }
-
-    .category-chip:active {
-      transform: scale(0.95);
-    }
-
-    .category-chip.active {
-      background-color: var(--accent-color);
-      color: var(--bg-color);
-      border-color: var(--accent-color);
-    }
-
     .filters-section {
       display: grid;
       grid-template-columns: 1fr 1fr auto;
@@ -200,6 +177,11 @@
       border-radius: 12px;
       font-size: 0.82rem;
       outline: none;
+      transition: border-color 0.2s ease;
+    }
+
+    .filter-select:focus {
+      border-color: var(--border-strong);
     }
 
     .sort-price-btn {
@@ -221,7 +203,7 @@
 
     .sort-price-btn.sorted {
       background-color: rgba(255, 255, 255, 0.14);
-      border-color: rgba(255, 255, 255, 0.28);
+      border-color: var(--border-strong);
     }
 
     .reset-filters-bar {
@@ -229,7 +211,11 @@
       justify-content: space-between;
       align-items: center;
       gap: 10px;
-      margin-bottom: 16px;
+      margin-bottom: 14px;
+      padding: 8px 12px;
+      background-color: rgba(255, 255, 255, 0.03);
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
     }
 
     .reset-filters-bar.visible {
@@ -242,15 +228,21 @@
     }
 
     .reset-filters-btn {
-      padding: 8px 14px;
+      padding: 7px 12px;
       background-color: transparent;
       color: var(--text-muted);
       border: 1px solid var(--border-color);
-      border-radius: 10px;
-      font-size: 0.76rem;
+      border-radius: 9px;
+      font-size: 0.74rem;
       font-weight: 600;
       cursor: pointer;
       flex-shrink: 0;
+      transition: color 0.2s ease, border-color 0.2s ease;
+    }
+
+    .reset-filters-btn:hover {
+      color: var(--text-main);
+      border-color: var(--border-strong);
     }
 
     .reset-filters-btn.primary {
@@ -262,16 +254,17 @@
       margin-top: 14px;
     }
 
-    /* Умное напоминание во вкладке «Избранное» */
+    /* Блок подсказки во вкладке «Избранное» */
     .fav-reminder-card {
       display: none;
       flex-direction: column;
-      gap: 10px;
-      background-color: #16161a;
-      border: 1px solid rgba(255, 255, 255, 0.14);
+      gap: 12px;
+      background-color: var(--card-bg);
+      border: 1px solid var(--border-strong);
       border-radius: 16px;
-      padding: 14px;
+      padding: 15px;
       margin-bottom: 14px;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
     }
 
     .fav-reminder-card.visible {
@@ -279,16 +272,17 @@
     }
 
     .fav-reminder-title {
-      font-size: 0.85rem;
-      font-weight: 600;
+      font-size: 0.88rem;
+      font-weight: 700;
       line-height: 1.35;
+      letter-spacing: 0.01em;
     }
 
     .fav-reminder-sub {
-      font-size: 0.75rem;
+      font-size: 0.76rem;
       color: var(--text-muted);
-      line-height: 1.4;
-      margin-top: 2px;
+      line-height: 1.45;
+      margin-top: 4px;
     }
 
     .fav-reminder-actions {
@@ -304,10 +298,10 @@
       font-weight: 700;
       cursor: pointer;
       border: 1px solid var(--border-color);
-      background-color: #1f1f24;
+      background-color: var(--elevated-bg);
       color: var(--text-main);
       text-align: center;
-      transition: transform 0.14s ease, background-color 0.2s ease;
+      transition: transform 0.14s ease, background-color 0.2s ease, border-color 0.2s ease;
     }
 
     .fav-reminder-btn:active {
@@ -444,20 +438,22 @@
       position: absolute;
       top: 10px;
       left: 10px;
-      background: rgba(0, 0, 0, 0.65);
+      background: rgba(11, 11, 12, 0.78);
+      border: 1px solid rgba(255, 255, 255, 0.14);
       color: #ffffff;
-      font-size: 0.7rem;
-      font-weight: 600;
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
       padding: 4px 8px;
-      border-radius: 6px;
+      border-radius: 8px;
     }
 
     .like-btn {
       position: absolute;
       top: 10px;
       right: 10px;
-      background: rgba(0, 0, 0, 0.65);
-      border: 1px solid rgba(255, 255, 255, 0.12);
+      background: rgba(11, 11, 12, 0.74);
+      border: 1px solid rgba(255, 255, 255, 0.14);
       border-radius: 50%;
       width: 32px;
       height: 32px;
@@ -492,9 +488,10 @@
     }
 
     .product-title {
-      font-size: 0.85rem;
+      font-size: 0.84rem;
       font-weight: 500;
-      line-height: 1.3;
+      color: rgba(255, 255, 255, 0.94);
+      line-height: 1.32;
       cursor: pointer;
     }
 
@@ -503,15 +500,28 @@
       align-items: center;
       justify-content: space-between;
       gap: 6px;
+      padding-top: 2px;
     }
 
     .post-link {
       color: var(--text-muted);
-      font-size: 0.75rem;
+      font-size: 0.73rem;
       text-decoration: underline;
+      text-underline-offset: 3px;
       cursor: pointer;
-      display: inline-block;
-      transition: opacity 0.2s;
+      display: inline-flex;
+      align-items: center;
+      transition: opacity 0.2s, color 0.2s;
+    }
+
+    .post-link.opened {
+      color: #ffffff;
+      font-weight: 600;
+      text-decoration: none;
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      padding: 3px 8px;
+      border-radius: 7px;
     }
 
     .share-mini-btn {
@@ -526,7 +536,7 @@
       justify-content: center;
       cursor: pointer;
       flex-shrink: 0;
-      transition: transform 0.14s ease, background-color 0.2s ease;
+      transition: transform 0.14s ease, background-color 0.2s ease, color 0.2s ease;
     }
 
     .share-mini-btn:active {
@@ -538,11 +548,16 @@
       flex-direction: column;
       gap: 8px;
       margin-top: auto;
+      padding-top: 4px;
+      border-top: 1px solid rgba(255, 255, 255, 0.05);
     }
 
     .product-price {
-      font-size: 0.95rem;
-      font-weight: 600;
+      font-size: 1rem;
+      font-weight: 700;
+      color: #ffffff;
+      letter-spacing: 0.02em;
+      font-variant-numeric: tabular-nums;
     }
 
     .action-btn {
@@ -571,6 +586,7 @@
     .action-btn.in-cart {
       background-color: var(--accent-color);
       color: #0b0b0c;
+      border-color: var(--accent-color);
     }
 
     .scroll-top-btn {
@@ -579,10 +595,10 @@
       bottom: calc(16px + var(--safe-bottom));
       width: 42px;
       height: 42px;
-      border-radius: 50%;
-      background-color: #1f1f23;
+      border-radius: 14px;
+      background-color: var(--elevated-bg);
       color: var(--text-main);
-      border: 1px solid rgba(255, 255, 255, 0.18);
+      border: 1px solid var(--border-strong);
       font-size: 1rem;
       font-weight: 700;
       display: none;
@@ -590,7 +606,7 @@
       justify-content: center;
       cursor: pointer;
       z-index: 95;
-      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.5);
+      box-shadow: var(--shadow-float);
       transition: bottom 0.22s ease, transform 0.16s ease;
     }
 
@@ -611,16 +627,16 @@
       bottom: calc(16px + var(--safe-bottom));
       left: 16px;
       right: 16px;
-      background-color: #1f1f23;
-      border: 1px solid rgba(255, 255, 255, 0.15);
+      background-color: var(--elevated-bg);
+      border: 1px solid var(--border-strong);
       border-radius: 16px;
-      padding: 14px 20px;
+      padding: 13px 18px;
       display: none;
       justify-content: space-between;
       align-items: center;
       z-index: 100;
       cursor: pointer;
-      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.55);
+      box-shadow: var(--shadow-float);
       transition: transform 0.16s ease;
     }
 
@@ -635,33 +651,36 @@
     .cart-info {
       display: flex;
       flex-direction: column;
+      gap: 2px;
     }
 
     .cart-count {
-      font-size: 0.75rem;
+      font-size: 0.74rem;
       color: var(--text-muted);
     }
 
     .cart-total {
       font-size: 1rem;
       font-weight: 700;
+      font-variant-numeric: tabular-nums;
     }
 
     .cart-action-text {
       background-color: var(--accent-color);
       color: #0b0b0c;
-      padding: 8px 16px;
-      border-radius: 10px;
-      font-size: 0.8rem;
+      padding: 9px 16px;
+      border-radius: 11px;
+      font-size: 0.78rem;
       font-weight: 700;
       text-transform: uppercase;
+      letter-spacing: 0.03em;
     }
 
     /* Плавные модалки и шторки */
     .modal-overlay {
       position: fixed;
       top: 0; left: 0; right: 0; bottom: 0;
-      background-color: rgba(0, 0, 0, 0.82);
+      background-color: rgba(0, 0, 0, 0.84);
       z-index: 200;
       display: flex;
       justify-content: center;
@@ -679,16 +698,18 @@
     }
 
     .modal-content {
-      background-color: #141416;
+      background-color: var(--card-bg);
+      border-top: 1px solid var(--border-strong);
       width: 100%;
       max-height: 88vh;
-      border-top-left-radius: 24px;
-      border-top-right-radius: 24px;
-      padding: 24px 24px calc(24px + var(--safe-bottom));
+      border-top-left-radius: 22px;
+      border-top-right-radius: 22px;
+      padding: 20px 20px calc(22px + var(--safe-bottom));
       display: flex;
       flex-direction: column;
       overflow-y: auto;
       overscroll-behavior: contain;
+      box-shadow: 0 -12px 32px rgba(0, 0, 0, 0.7);
       transform: translateY(100%);
       transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
     }
@@ -729,32 +750,38 @@
     }
 
     .modal-title {
-      font-size: 1.05rem;
-      font-weight: 600;
+      font-size: 1.04rem;
+      font-weight: 700;
       line-height: 1.3;
     }
 
     .modal-close {
-      background: none;
-      border: none;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid var(--border-color);
+      border-radius: 10px;
       color: var(--text-muted);
-      font-size: 1.5rem;
+      font-size: 1.35rem;
       cursor: pointer;
       line-height: 1;
-      padding: 2px 6px;
+      width: 32px;
+      height: 32px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
       flex-shrink: 0;
     }
 
-    /* Шторка быстрого просмотра товара */
+    /* Шторка быстрого просмотра товара как «мини-карточка витрины» */
     .quick-view-image-wrap {
       position: relative;
       width: 100%;
-      max-height: 52vh;
+      max-height: 48vh;
       aspect-ratio: 3 / 4;
-      background-color: #1a1a1c;
+      background-color: var(--elevated-bg);
+      border: 1px solid var(--border-color);
       border-radius: 16px;
       overflow: hidden;
-      margin-bottom: 14px;
+      margin-bottom: 12px;
     }
 
     .quick-view-image {
@@ -763,24 +790,54 @@
       object-fit: cover;
     }
 
+    .qv-category-pill {
+      display: none;
+      align-self: flex-start;
+      font-size: 0.7rem;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      background-color: var(--elevated-bg);
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      padding: 4px 9px;
+      margin-bottom: 10px;
+    }
+
+    .qv-category-pill.visible {
+      display: inline-block;
+    }
+
     .quick-view-meta {
       display: flex;
       justify-content: space-between;
       align-items: center;
       gap: 12px;
+      padding: 12px 14px;
+      background-color: var(--elevated-bg);
+      border: 1px solid var(--border-color);
+      border-radius: 14px;
       margin-bottom: 14px;
     }
 
     .quick-view-size-label {
-      font-size: 0.88rem;
-      font-weight: 500;
-      color: var(--text-muted);
+      font-size: 0.86rem;
+      font-weight: 600;
+      color: var(--text-main);
+    }
+
+    .quick-view-size-label:empty {
+      display: none;
     }
 
     .quick-view-price {
-      font-size: 1.05rem;
+      font-size: 1.08rem;
       font-weight: 700;
+      color: #ffffff;
       white-space: nowrap;
+      font-variant-numeric: tabular-nums;
+      margin-left: auto;
     }
 
     .quick-view-actions {
@@ -791,8 +848,9 @@
 
     .quick-view-primary-btn {
       padding: 13px 16px;
-      font-size: 0.85rem;
+      font-size: 0.84rem;
       font-weight: 700;
+      border-radius: 12px;
     }
 
     .quick-view-secondary-row {
@@ -803,7 +861,7 @@
 
     .secondary-sheet-btn {
       padding: 11px 12px;
-      background-color: #1a1a1c;
+      background-color: var(--elevated-bg);
       color: var(--text-main);
       border: 1px solid var(--border-color);
       border-radius: 12px;
@@ -815,11 +873,16 @@
       align-items: center;
       justify-content: center;
       gap: 6px;
-      transition: transform 0.14s ease, background-color 0.2s ease;
+      transition: transform 0.14s ease, background-color 0.2s ease, border-color 0.2s ease;
     }
 
     .secondary-sheet-btn:active {
       transform: scale(0.97);
+    }
+
+    .secondary-sheet-btn.opened {
+      border-color: var(--border-strong);
+      background-color: rgba(255, 255, 255, 0.11);
     }
 
     .cart-items-list {
@@ -836,8 +899,8 @@
       justify-content: space-between;
       align-items: center;
       gap: 10px;
-      background-color: #1a1a1c;
-      padding: 10px 14px;
+      background-color: var(--elevated-bg);
+      padding: 11px 14px;
       border-radius: 12px;
       border: 1px solid var(--border-color);
     }
@@ -884,10 +947,10 @@
 
     .delivery-btn {
       padding: 10px;
-      background-color: #1a1a1c;
+      background-color: var(--elevated-bg);
       color: var(--text-muted);
       border: 1px solid var(--border-color);
-      border-radius: 10px;
+      border-radius: 11px;
       font-size: 0.78rem;
       font-weight: 600;
       cursor: pointer;
@@ -909,7 +972,7 @@
     .order-comment-input {
       width: 100%;
       padding: 11px 13px;
-      background-color: #1a1a1c;
+      background-color: var(--elevated-bg);
       color: var(--text-main);
       border: 1px solid var(--border-color);
       border-radius: 12px;
@@ -943,7 +1006,13 @@
     .empty-state {
       text-align: center;
       color: var(--text-muted);
-      padding: 60px 20px;
+      background-color: var(--card-bg);
+      border: 1px solid var(--border-color);
+      border-radius: 16px;
+      padding: 36px 20px;
+      margin-top: 4px;
+      font-size: 0.85rem;
+      line-height: 1.5;
       grid-column: 1 / -1;
     }
   </style>
@@ -984,11 +1053,9 @@
     </form>
   </div>
 
-  <div id="categoryChipsWrap" class="category-chips-wrap" aria-label="Быстрые категории"></div>
-
   <div class="filters-section" id="filtersContainer">
     <div class="filter-group">
-      <select id="categoryFilter" class="filter-select" onchange="blurSearchInput(); syncCategoryChipsUI(); filterProducts()">
+      <select id="categoryFilter" class="filter-select" onchange="blurSearchInput(); filterProducts()">
         <option value="all">Все категории</option>
       </select>
     </div>
@@ -1040,6 +1107,7 @@
         <span id="qvSizeBadge" class="product-size"></span>
         <button id="qvLikeBtn" class="like-btn" onclick="toggleQuickViewFavorite()">♥</button>
       </div>
+      <span id="qvCategoryBadge" class="qv-category-pill"></span>
       <div class="quick-view-meta">
         <div id="qvSizeLine" class="quick-view-size-label"></div>
         <div id="qvPrice" class="quick-view-price"></div>
@@ -1385,7 +1453,6 @@
     function resetAllFilters() {
       triggerHaptic('impact', 'light');
       resetFilters();
-      syncCategoryChipsUI();
       updateFilterControlsUI();
       filterProducts();
       trackCatalogEvent('reset_filters');
@@ -1945,6 +2012,7 @@
           const postLink = card.querySelector('.post-link');
           if (postLink) {
             postLink.innerText = isOpened ? 'Открыто ↗' : 'Смотреть пост ↗';
+            postLink.classList.toggle('opened', isOpened);
           }
         }
       }
@@ -1959,9 +2027,11 @@
       if (catalogEl) {
         catalogEl.querySelectorAll('.product-card').forEach(card => {
           const cardId = String(card.getAttribute('data-product-id') || '');
+          const isOpened = cardId === openedPostId;
           const postLink = card.querySelector('.post-link');
           if (postLink) {
-            postLink.innerText = cardId === openedPostId ? 'Открыто ↗' : 'Смотреть пост ↗';
+            postLink.innerText = isOpened ? 'Открыто ↗' : 'Смотреть пост ↗';
+            postLink.classList.toggle('opened', isOpened);
           }
         });
       }
@@ -2023,6 +2093,7 @@
       const headerTitleEl = document.getElementById('qvHeaderTitle');
       const imgEl = document.getElementById('qvImage');
       const sizeBadgeEl = document.getElementById('qvSizeBadge');
+      const catBadgeEl = document.getElementById('qvCategoryBadge');
       const sizeLineEl = document.getElementById('qvSizeLine');
       const priceEl = document.getElementById('qvPrice');
       const postBtn = document.getElementById('qvPostBtn');
@@ -2035,6 +2106,11 @@
       if (sizeBadgeEl) {
         sizeBadgeEl.innerText = product.size || '';
         sizeBadgeEl.style.display = product.size ? 'inline-block' : 'none';
+      }
+      if (catBadgeEl) {
+        const catText = String(product.category || '').trim();
+        catBadgeEl.textContent = catText;
+        catBadgeEl.classList.toggle('visible', Boolean(catText));
       }
       if (sizeLineEl) {
         sizeLineEl.innerText = product.size ? `Размер: ${product.size}` : '';
@@ -2078,6 +2154,7 @@
       const postBtn = document.getElementById('qvPostBtn');
       if (postBtn) {
         postBtn.innerText = isOpened ? 'Открыто ↗' : 'Открыть пост ↗';
+        postBtn.classList.toggle('opened', isOpened);
       }
     }
 
@@ -2182,7 +2259,7 @@
           <div class="product-details">
             <div class="product-title">${safeTitle}</div>
             <div class="product-links">
-              <a class="post-link" style="${hasLink ? '' : 'opacity:0.45;pointer-events:none;'}" href="#">${postLabel}</a>
+              <a class="post-link ${isOpened ? 'opened' : ''}" style="${hasLink ? '' : 'opacity:0.45;pointer-events:none;'}" href="#">${postLabel}</a>
               <button type="button" class="share-mini-btn" aria-label="Поделиться">
                 ${PAPER_PLANE_SVG}
               </button>
@@ -2238,58 +2315,6 @@
       }
     });
 
-    function syncCategoryChipsUI() {
-      const currentCat = document.getElementById('categoryFilter')?.value || 'all';
-      const chipsWrap = document.getElementById('categoryChipsWrap');
-      if (!chipsWrap) return;
-
-      chipsWrap.querySelectorAll('.category-chip').forEach(chip => {
-        const val = chip.getAttribute('data-category');
-        chip.classList.toggle('active', val === currentCat);
-      });
-    }
-
-    function renderCategoryChips(categories) {
-      const chipsWrap = document.getElementById('categoryChipsWrap');
-      if (!chipsWrap) return;
-
-      chipsWrap.innerHTML = '';
-      if (!categories || categories.length === 0) return;
-
-      const allChip = document.createElement('button');
-      allChip.type = 'button';
-      allChip.className = 'category-chip';
-      allChip.setAttribute('data-category', 'all');
-      allChip.textContent = 'Все';
-      chipsWrap.appendChild(allChip);
-
-      categories.forEach(cat => {
-        const chip = document.createElement('button');
-        chip.type = 'button';
-        chip.className = 'category-chip';
-        chip.setAttribute('data-category', cat);
-        chip.textContent = cat;
-        chipsWrap.appendChild(chip);
-      });
-
-      syncCategoryChipsUI();
-    }
-
-    document.getElementById('categoryChipsWrap')?.addEventListener('click', (event) => {
-      const chip = event.target.closest('.category-chip');
-      if (!chip) return;
-      const catVal = chip.getAttribute('data-category') || 'all';
-      const catSelect = document.getElementById('categoryFilter');
-      if (!catSelect) return;
-
-      blurSearchInput();
-      triggerHaptic('selection');
-      catSelect.value = catSelect.value === catVal && catVal !== 'all' ? 'all' : catVal;
-      syncCategoryChipsUI();
-      filterProducts();
-      trackCatalogEvent('select_category_chip', { category: catSelect.value });
-    });
-
     function populateFilterOptions() {
       try {
         const categories = [...new Set(allProducts.map(p => p.category).filter(Boolean))];
@@ -2312,8 +2337,6 @@
           });
           catSelect.value = categories.includes(currentCat) ? currentCat : 'all';
         }
-
-        renderCategoryChips(categories);
 
         const sizeSelect = document.getElementById('sizeFilter');
         if (sizeSelect) {
@@ -2645,20 +2668,16 @@
       document.getElementById('tabFavorites').classList.toggle('active', tab === 'favorites');
 
       const searchBar = document.getElementById('searchBarContainer');
-      const chipsWrap = document.getElementById('categoryChipsWrap');
       const filters = document.getElementById('filtersContainer');
 
       if (tab === 'favorites') {
         if (searchBar) searchBar.style.display = 'none';
-        if (chipsWrap) chipsWrap.style.display = 'none';
         if (filters) filters.style.display = 'none';
       } else {
         if (searchBar) searchBar.style.display = 'block';
-        if (chipsWrap) chipsWrap.style.display = 'flex';
         if (filters) filters.style.display = 'grid';
       }
 
-      syncCategoryChipsUI();
       updateFilterControlsUI();
       updateFavoritesReminderUI();
       filterProducts();
