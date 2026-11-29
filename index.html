@@ -8,203 +8,160 @@
   <style>
     :root {
       --bg-color: #09090b;
-      --card-bg: #131317;
-      --elevated-bg: #1a1a1f;
+      --card-bg: #121216;
+      --elevated-bg: #1a1a20;
+      --text-main: #f6f4ef;
+      --text-secondary: #a1a1aa;
+      --text-muted: #71717a;
       --champagne: #e5c697;
-      --champagne-bright: #f2dab2;
-      --champagne-dim: rgba(229, 198, 151, 0.68);
+      --champagne-bright: #f4ddb8;
       --champagne-soft: rgba(229, 198, 151, 0.12);
-      --champagne-border: rgba(229, 198, 151, 0.36);
-      --champagne-ring: rgba(229, 198, 151, 0.22);
-      --text-main: #f8f7f4;
-      --text-secondary: #b6b4b0;
-      --text-muted: #828086;
+      --champagne-border: rgba(229, 198, 151, 0.34);
       --border-color: rgba(255, 255, 255, 0.085);
-      --border-strong: rgba(255, 255, 255, 0.16);
-      --inset-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.075);
-      --inset-gold: inset 0 1px 0 rgba(229, 198, 151, 0.16);
-      --shadow-float: 0 16px 38px rgba(0, 0, 0, 0.72);
-      --safe-bottom: env(safe-area-inset-bottom, 0px);
+      --border-strong: rgba(255, 255, 255, 0.14);
+      --inset-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+      --inset-gold: inset 0 1px 0 rgba(244, 221, 184, 0.22);
+      --shadow-float: 0 14px 34px rgba(0, 0, 0, 0.65);
       --safe-top: env(safe-area-inset-top, 0px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
     }
 
     * {
       box-sizing: border-box;
       margin: 0;
       padding: 0;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
       -webkit-tap-highlight-color: transparent;
     }
 
-    body {
+    html, body {
       background-color: var(--bg-color);
-      background-image:
-        radial-gradient(ellipse 80% 35% at 50% -4%, rgba(229, 198, 151, 0.09), transparent 70%),
-        radial-gradient(ellipse 65% 28% at 50% 102%, rgba(229, 198, 151, 0.045), transparent 70%);
       color: var(--text-main);
-      padding: calc(16px + var(--safe-top)) 16px calc(114px + var(--safe-bottom));
-      -webkit-font-smoothing: antialiased;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
       min-height: 100vh;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    body {
+      padding: calc(14px + var(--safe-top)) 16px calc(96px + var(--safe-bottom));
+      background-image: radial-gradient(ellipse 90% 35% at 50% 0%, rgba(229, 198, 151, 0.065), transparent 70%);
     }
 
     body.modal-open {
       overflow: hidden;
     }
 
-    header {
-      max-width: 82%;
-      margin: 0 auto 18px;
-      text-align: center;
-      padding: 15px 14px 14px;
-      background:
-        linear-gradient(180deg, rgba(229, 198, 151, 0.06) 0%, transparent 42%),
-        linear-gradient(180deg, #18181d 0%, var(--card-bg) 100%);
-      border: 1px solid rgba(229, 198, 151, 0.2);
-      border-radius: 19px;
-      box-shadow: var(--inset-gold), 0 10px 28px rgba(0, 0, 0, 0.45);
-      position: relative;
-      overflow: hidden;
-    }
-
-    header::after {
-      content: "";
-      position: absolute;
-      left: 24%;
-      right: 24%;
-      bottom: 0;
-      height: 1px;
-      background: linear-gradient(90deg, transparent, rgba(229, 198, 151, 0.35), transparent);
-    }
-
-    header h1 {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
-      font-size: 1.12rem;
-      font-weight: 700;
-      text-transform: uppercase;
-      color: var(--text-main);
-      text-shadow: 0 2px 14px rgba(0, 0, 0, 0.5);
-      perspective: 420px;
-    }
-
-    .header-title-text {
-      letter-spacing: 0.16em;
-      white-space: nowrap;
-    }
-
-    .steak-coin {
-      display: inline-block;
-      font-size: 1.05em;
-      line-height: 1;
-      letter-spacing: normal;
-      transform-style: preserve-3d;
-      will-change: transform;
-      filter: drop-shadow(0 4px 10px rgba(229, 198, 151, 0.24));
-      animation: steakCoinSpin 3.4s cubic-bezier(0.45, 0.05, 0.55, 0.95) infinite;
-    }
-
-    @keyframes steakCoinSpin {
-      0% {
-        transform: translateY(0px) rotateY(0deg) scale(1);
-      }
-      50% {
-        transform: translateY(-2.5px) rotateY(180deg) scale(1.06);
-      }
-      100% {
-        transform: translateY(0px) rotateY(360deg) scale(1);
-      }
-    }
-
-    @media (prefers-reduced-motion: reduce) {
-      .steak-coin {
-        animation: none;
-      }
-    }
-
-    header p {
-      font-size: 0.67rem;
-      color: var(--champagne);
-      margin-top: 9px;
-      padding-top: 8px;
-      border-top: 1px solid rgba(255, 255, 255, 0.065);
-      letter-spacing: 0.2em;
-      text-transform: uppercase;
-      font-weight: 600;
-      white-space: nowrap;
-    }
-
     .toast-banner {
       position: fixed;
-      top: calc(16px + var(--safe-top));
+      top: calc(14px + var(--safe-top));
       left: 16px;
       right: 16px;
-      background: linear-gradient(180deg, #202026 0%, var(--elevated-bg) 100%);
-      color: var(--text-main);
-      padding: 14px 16px;
-      border-radius: 15px;
-      border: 1px solid var(--champagne-border);
-      font-size: 0.82rem;
-      font-weight: 500;
-      line-height: 1.45;
-      white-space: pre-line;
-      text-align: center;
-      z-index: 999;
+      z-index: 400;
       display: none;
+      background: linear-gradient(180deg, #222128 0%, #15151a 100%);
+      border: 1px solid var(--champagne-border);
+      color: var(--champagne-bright);
+      border-radius: 14px;
+      padding: 12px 15px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      line-height: 1.42;
+      text-align: center;
+      white-space: pre-line;
       box-shadow: var(--inset-gold), var(--shadow-float);
     }
 
+    header {
+      text-align: center;
+      margin-bottom: 16px;
+      padding-top: 2px;
+    }
+
+    header h1 {
+      font-size: 1.32rem;
+      font-weight: 800;
+      letter-spacing: 0.09em;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      color: var(--text-main);
+    }
+
+    .header-title-text {
+      background: linear-gradient(180deg, #ffffff 0%, #e7decb 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .steak-coin {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.15rem;
+      filter: drop-shadow(0 2px 8px rgba(229, 198, 151, 0.25));
+    }
+
+    header p {
+      margin-top: 4px;
+      font-size: 0.68rem;
+      font-weight: 600;
+      letter-spacing: 0.24em;
+      color: var(--champagne);
+      opacity: 0.86;
+    }
+
     .nav-tabs {
-      display: flex;
-      gap: 9px;
-      margin-bottom: 14px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      background: rgba(255, 255, 255, 0.035);
+      border: 1px solid var(--border-color);
+      border-radius: 14px;
+      padding: 4px;
+      margin-bottom: 12px;
     }
 
     .tab-btn {
-      flex: 1;
-      padding: 11px 12px;
-      background-color: var(--card-bg);
-      border: 1px solid var(--border-color);
-      border-radius: 13px;
-      color: var(--text-muted);
-      font-size: 0.79rem;
+      padding: 9px 10px;
+      border: 1px solid transparent;
+      border-radius: 10px;
+      background: transparent;
+      color: var(--text-secondary);
+      font-size: 0.8rem;
       font-weight: 600;
-      letter-spacing: 0.04em;
       cursor: pointer;
-      text-align: center;
-      box-shadow: var(--inset-highlight);
-      transition: background-color 0.22s ease, color 0.22s ease, border-color 0.22s ease, box-shadow 0.22s ease, transform 0.16s cubic-bezier(0.22, 1, 0.36, 1);
-    }
-
-    .tab-btn:active {
-      transform: scale(0.972);
+      transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
     }
 
     .tab-btn.active {
-      background: linear-gradient(180deg, var(--champagne-bright) 0%, var(--champagne) 100%);
-      color: #09090b;
-      border-color: var(--champagne);
-      font-weight: 700;
-      box-shadow: 0 6px 20px rgba(229, 198, 151, 0.18);
+      background: linear-gradient(180deg, #212027 0%, #16161b 100%);
+      color: var(--champagne-bright);
+      border-color: var(--champagne-border);
+      box-shadow: var(--inset-gold);
     }
 
     .search-bar {
-      position: relative;
       margin-bottom: 10px;
+    }
+
+    .search-bar form {
+      position: relative;
+      display: flex;
+      align-items: center;
     }
 
     .search-input {
       width: 100%;
-      padding: 12px 38px 12px 14px;
-      background-color: var(--card-bg);
-      color: var(--text-main);
-      border: 1px solid var(--border-color);
+      padding: 11px 38px 11px 14px;
       border-radius: 13px;
-      font-size: 0.84rem;
+      border: 1px solid var(--border-color);
+      background-color: rgba(255, 255, 255, 0.04);
+      color: var(--text-main);
+      font-size: 0.85rem;
       outline: none;
       box-shadow: var(--inset-highlight);
-      transition: border-color 0.22s ease, box-shadow 0.22s ease, background-color 0.22s ease;
+      transition: border-color 0.2s ease, background-color 0.2s ease;
     }
 
     .search-input::placeholder {
@@ -212,23 +169,25 @@
     }
 
     .search-input:focus {
-      background-color: #16161b;
       border-color: var(--champagne-border);
-      box-shadow: var(--inset-gold), 0 0 0 3px rgba(229, 198, 151, 0.09);
+      background-color: rgba(255, 255, 255, 0.06);
+    }
+
+    .search-input::-webkit-search-cancel-button {
+      -webkit-appearance: none;
+      appearance: none;
     }
 
     .clear-search-btn {
       position: absolute;
-      right: 10px;
-      top: 50%;
-      transform: translateY(-50%);
+      right: 9px;
       width: 24px;
       height: 24px;
-      border: none;
       border-radius: 50%;
-      background: rgba(255, 255, 255, 0.1);
-      color: var(--text-muted);
-      font-size: 0.9rem;
+      border: 1px solid var(--border-color);
+      background: rgba(255, 255, 255, 0.07);
+      color: var(--text-secondary);
+      font-size: 1rem;
       line-height: 1;
       display: none;
       align-items: center;
@@ -237,56 +196,70 @@
     }
 
     .clear-search-btn.visible {
-      display: flex;
+      display: inline-flex;
     }
 
     .filters-section {
       display: grid;
-      grid-template-columns: 1fr 1fr auto;
-      gap: 8px;
-      margin-bottom: 15px;
+      grid-template-columns: 1fr 1fr auto auto;
+      gap: 7px;
+      margin-bottom: 12px;
       align-items: center;
+    }
+
+    .filter-group {
+      min-width: 0;
     }
 
     .filter-select {
       width: 100%;
-      padding: 11px 12px;
-      background-color: var(--card-bg);
+      padding: 9.5px 24px 9.5px 10px;
+      border-radius: 11px;
+      border: 1px solid var(--border-color);
+      background-color: rgba(255, 255, 255, 0.04);
       color: var(--text-main);
-      border: 1px solid var(--border-color);
-      border-radius: 13px;
-      font-size: 0.81rem;
-      outline: none;
-      box-shadow: var(--inset-highlight);
-      transition: border-color 0.22s ease, color 0.22s ease, background-color 0.22s ease;
-    }
-
-    .filter-select:focus {
-      border-color: var(--champagne-border);
-      background-color: #16161b;
-    }
-
-    .sort-price-btn {
-      padding: 11px 13px;
-      background-color: var(--card-bg);
-      color: var(--text-secondary);
-      border: 1px solid var(--border-color);
-      border-radius: 13px;
-      font-size: 0.78rem;
+      font-size: 0.77rem;
       font-weight: 600;
-      cursor: pointer;
+      outline: none;
+      appearance: none;
+      -webkit-appearance: none;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23a1a1aa' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 8px center;
+      text-overflow: ellipsis;
       white-space: nowrap;
+      overflow: hidden;
+    }
+
+    .filter-select option {
+      background-color: #16161b;
+      color: #f6f4ef;
+    }
+
+    .sort-price-btn,
+    .rail-toggle-btn {
+      padding: 9.5px 10px;
+      border-radius: 11px;
+      border: 1px solid var(--border-color);
+      background-color: rgba(255, 255, 255, 0.04);
+      color: var(--text-secondary);
+      font-size: 0.75rem;
+      font-weight: 600;
+      white-space: nowrap;
+      cursor: pointer;
       box-shadow: var(--inset-highlight);
-      transition: background-color 0.22s ease, color 0.22s ease, border-color 0.22s ease, transform 0.16s cubic-bezier(0.22, 1, 0.36, 1);
+      transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease, transform 0.14s ease;
     }
 
-    .sort-price-btn:active {
-      transform: scale(0.955);
+    .sort-price-btn:active,
+    .rail-toggle-btn:active {
+      transform: scale(0.96);
     }
 
-    .sort-price-btn.sorted {
+    .sort-price-btn.sorted,
+    .rail-toggle-btn.active {
       background-color: var(--champagne-soft);
-      color: var(--champagne);
+      color: var(--champagne-bright);
       border-color: var(--champagne-border);
       box-shadow: var(--inset-gold);
     }
@@ -296,11 +269,11 @@
       justify-content: space-between;
       align-items: center;
       gap: 10px;
-      margin-bottom: 16px;
-      padding: 9px 13px;
-      background: linear-gradient(90deg, rgba(229, 198, 151, 0.07) 0%, rgba(229, 198, 151, 0.03) 100%);
-      border: 1px solid var(--champagne-border);
-      border-radius: 13px;
+      padding: 8px 12px;
+      margin-bottom: 12px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.035);
+      border: 1px solid var(--border-color);
     }
 
     .reset-filters-bar.visible {
@@ -308,53 +281,43 @@
     }
 
     .active-filters-label {
-      font-size: 0.75rem;
+      font-size: 0.74rem;
       color: var(--text-secondary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
     .reset-filters-btn {
-      padding: 7px 12px;
-      background-color: rgba(229, 198, 151, 0.06);
-      color: var(--champagne);
-      border: 1px solid var(--champagne-border);
+      padding: 6px 11px;
       border-radius: 9px;
+      border: 1px solid var(--champagne-border);
+      background: var(--champagne-soft);
+      color: var(--champagne-bright);
       font-size: 0.73rem;
       font-weight: 600;
       cursor: pointer;
       flex-shrink: 0;
-      transition: background-color 0.2s ease, color 0.2s ease, transform 0.15s ease;
-    }
-
-    .reset-filters-btn:active {
-      transform: scale(0.96);
-    }
-
-    .reset-filters-btn:hover {
-      background-color: var(--champagne-soft);
     }
 
     .reset-filters-btn.primary {
-      background: linear-gradient(180deg, var(--champagne-bright) 0%, var(--champagne) 100%);
-      color: #09090b;
-      border-color: var(--champagne);
-      padding: 10px 18px;
-      font-size: 0.8rem;
-      margin-top: 14px;
+      margin-top: 12px;
+      padding: 9px 15px;
+      font-size: 0.78rem;
     }
 
-    /* Блок подсказки во вкладке «Избранное» */
     .fav-reminder-card {
       display: none;
       flex-direction: column;
-      gap: 13px;
+      gap: 11px;
+      padding: 13px 14px;
+      margin-bottom: 13px;
+      border-radius: 15px;
       background:
-        linear-gradient(180deg, rgba(229, 198, 151, 0.07) 0%, transparent 45%),
-        linear-gradient(180deg, #19191e 0%, var(--card-bg) 100%);
+        linear-gradient(90deg, rgba(229, 198, 151, 0.08) 0%, transparent 65%),
+        linear-gradient(180deg, #19181e 0%, #121216 100%);
       border: 1px solid var(--champagne-border);
-      border-radius: 18px;
-      padding: 16px;
-      margin-bottom: 16px;
-      box-shadow: var(--inset-gold), 0 10px 26px rgba(0, 0, 0, 0.45);
+      box-shadow: var(--inset-gold);
     }
 
     .fav-reminder-card.visible {
@@ -362,18 +325,16 @@
     }
 
     .fav-reminder-title {
-      font-size: 0.89rem;
+      font-size: 0.84rem;
       font-weight: 700;
-      line-height: 1.35;
-      letter-spacing: 0.01em;
-      color: var(--text-main);
+      color: var(--champagne-bright);
     }
 
     .fav-reminder-sub {
-      font-size: 0.76rem;
+      margin-top: 3px;
+      font-size: 0.75rem;
       color: var(--text-secondary);
-      line-height: 1.45;
-      margin-top: 4px;
+      line-height: 1.4;
     }
 
     .fav-reminder-actions {
@@ -383,79 +344,317 @@
     }
 
     .fav-reminder-btn {
-      padding: 10px 12px;
-      border-radius: 11px;
-      font-size: 0.75rem;
-      font-weight: 700;
-      cursor: pointer;
+      padding: 9px 10px;
+      border-radius: 10px;
       border: 1px solid var(--border-strong);
-      background-color: var(--elevated-bg);
+      background: rgba(255, 255, 255, 0.05);
       color: var(--text-main);
-      text-align: center;
-      box-shadow: var(--inset-highlight);
-      transition: transform 0.15s ease, background-color 0.2s ease, border-color 0.2s ease;
-    }
-
-    .fav-reminder-btn:active {
-      transform: scale(0.97);
+      font-size: 0.73rem;
+      font-weight: 600;
+      cursor: pointer;
     }
 
     .fav-reminder-btn.primary {
       background: linear-gradient(180deg, var(--champagne-bright) 0%, var(--champagne) 100%);
       color: #09090b;
       border-color: var(--champagne);
-      box-shadow: none;
+      font-weight: 700;
     }
 
-    .catalog-grid {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
+    /* ================= ВЕШАЛКА / РЕЙЛ ШЕФА ================= */
+    .rail-stage {
+      display: none;
+      flex-direction: column;
+      gap: 10px;
+      padding: 12px 0 6px;
+      margin-bottom: 12px;
+      user-select: none;
+    }
+
+    .rail-stage.visible {
+      display: flex;
+    }
+
+    .rail-top-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--text-secondary);
+      padding: 0 2px;
+    }
+
+    .rail-counter-pill {
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: var(--champagne-soft);
+      border: 1px solid var(--champagne-border);
+      color: var(--champagne-bright);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .rail-bar-wrap {
+      position: relative;
+      height: 16px;
+      display: flex;
+      align-items: center;
+      margin: 0 -16px;
+    }
+
+    .rail-metal-rod {
+      width: 100%;
+      height: 5px;
+      background: linear-gradient(180deg, #52525b 0%, #27272a 55%, #18181b 100%);
+      border-top: 1px solid rgba(244, 221, 184, 0.28);
+      border-bottom: 1px solid rgba(0, 0, 0, 0.85);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.7);
+    }
+
+    .rail-center-notch {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      transform: translate(-50%, -50%);
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: radial-gradient(circle, var(--champagne-bright) 0%, var(--champagne) 70%, #785c32 100%);
+      box-shadow: 0 0 14px rgba(229, 198, 151, 0.65);
+      z-index: 2;
+    }
+
+    .rail-viewport {
+      display: flex;
+      align-items: flex-start;
       gap: 14px;
+      overflow-x: auto;
+      scroll-snap-type: x mandatory;
+      padding: 6px calc(50% - 96px) 16px;
+      margin: -12px -16px 0;
+      perspective: 900px;
+      scrollbar-width: none;
+      -ms-overflow-style: none;
     }
 
-    @media (min-width: 600px) {
-      .catalog-grid {
-        grid-template-columns: repeat(3, 1fr);
-      }
+    .rail-viewport::-webkit-scrollbar {
+      display: none;
     }
 
-    /* Скелетоны карточек */
-    .skeleton-card {
-      background-color: var(--card-bg);
-      border: 1px solid var(--border-color);
-      border-radius: 18px;
-      overflow: hidden;
+    .rail-hanger-item {
+      flex: 0 0 192px;
+      scroll-snap-align: center;
       display: flex;
       flex-direction: column;
+      align-items: center;
+      cursor: pointer;
+      transform-style: preserve-3d;
+      will-change: transform, opacity;
+      transition: filter 0.2s ease;
+    }
+
+    .rail-hanger-item.swipe-up-boost {
+      transform: translateY(-18px) scale(1.07) !important;
+      transition: transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .rail-hanger-hook {
+      width: 24px;
+      height: 16px;
+      border: 2.5px solid rgba(229, 198, 151, 0.48);
+      border-bottom: none;
+      border-radius: 14px 14px 0 0;
+      margin-bottom: -2px;
+      position: relative;
+      z-index: 2;
+      transition: border-color 0.2s ease, transform 0.2s ease;
+    }
+
+    .rail-hanger-item.is-center .rail-hanger-hook {
+      border-color: var(--champagne-bright);
+      transform: scale(1.08);
+    }
+
+    .rail-hanger-card {
+      width: 100%;
+      border-radius: 18px;
+      background: linear-gradient(180deg, #1b1b21 0%, var(--card-bg) 100%);
+      border: 1px solid var(--border-strong);
+      overflow: hidden;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.65);
+      transition: border-color 0.22s ease, box-shadow 0.22s ease;
+    }
+
+    .rail-hanger-item.is-center .rail-hanger-card {
+      border-color: var(--champagne-border);
+      box-shadow: var(--inset-gold), 0 16px 36px rgba(0, 0, 0, 0.82), 0 0 22px rgba(229, 198, 151, 0.14);
+    }
+
+    .rail-photo-wrap {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 3 / 4;
+      background-color: #16171c;
+      overflow: hidden;
+    }
+
+    .rail-photo {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .rail-in-cart-tag {
+      position: absolute;
+      bottom: 9px;
+      left: 9px;
+      right: 9px;
+      text-align: center;
+      padding: 4px 8px;
+      border-radius: 8px;
+      background: linear-gradient(180deg, var(--champagne-bright) 0%, var(--champagne) 100%);
+      color: #09090b;
+      font-size: 0.68rem;
+      font-weight: 800;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      opacity: 0;
+      transform: translateY(6px);
+      transition: opacity 0.2s ease, transform 0.2s ease;
+    }
+
+    .rail-hanger-item.in-cart .rail-in-cart-tag {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .rail-active-panel {
+      background:
+        linear-gradient(90deg, rgba(229, 198, 151, 0.06) 0%, transparent 60%),
+        linear-gradient(180deg, #18181e 0%, #111115 100%);
+      border: 1px solid var(--border-strong);
+      border-radius: 16px;
+      padding: 13px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
       box-shadow: var(--inset-highlight);
     }
 
-    .skeleton-box {
-      position: relative;
+    .rail-active-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+    }
+
+    .rail-active-title {
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: var(--text-main);
+      line-height: 1.3;
+    }
+
+    .rail-active-sub {
+      margin-top: 3px;
+      font-size: 0.75rem;
+      color: var(--text-secondary);
+    }
+
+    .rail-active-price {
+      font-size: 1.06rem;
+      font-weight: 800;
+      color: var(--champagne-bright);
+      white-space: nowrap;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .rail-active-controls {
+      display: grid;
+      grid-template-columns: 42px auto 1fr;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .rail-like-btn {
+      height: 38px;
+      border-radius: 11px;
+      border: 1px solid var(--border-strong);
+      background: rgba(255, 255, 255, 0.045);
+      color: rgba(255, 255, 255, 0.9);
+      font-size: 1rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1), color 0.2s ease, border-color 0.2s ease;
+    }
+
+    .rail-like-btn.liked {
+      color: #ff453a;
+      border-color: rgba(255, 69, 58, 0.4);
+      background: rgba(24, 14, 14, 0.85);
+    }
+
+    .rail-like-btn.pulse {
+      transform: scale(1.16);
+    }
+
+    .rail-open-btn {
+      height: 38px;
+      padding: 0 13px;
+      border-radius: 11px;
+      border: 1px solid var(--border-strong);
+      background: rgba(255, 255, 255, 0.05);
+      color: var(--text-main);
+      font-size: 0.76rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .rail-cart-btn {
+      height: 38px;
+      padding: 0 12px;
+    }
+
+    .rail-hint-line {
+      text-align: center;
+      font-size: 0.7rem;
+      color: var(--text-muted);
+    }
+
+    /* ================= СЕТКА КАТАЛОГА И СКЕЛЕТОНЫ ================= */
+    .catalog-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .catalog-grid.hidden-by-rail {
+      display: none;
+    }
+
+    .skeleton-card {
+      background: linear-gradient(180deg, #17171c 0%, var(--card-bg) 100%);
+      border: 1px solid var(--border-color);
+      border-radius: 16px;
       overflow: hidden;
-      background-color: #1b1b21;
+      display: flex;
+      flex-direction: column;
     }
 
-    .skeleton-box::after {
-      content: "";
-      position: absolute;
-      top: 0;
-      left: -100%;
-      width: 100%;
-      height: 100%;
-      background: linear-gradient(
-        90deg,
-        transparent,
-        rgba(229, 198, 151, 0.08),
-        transparent
-      );
-      animation: shimmer 1.4s infinite;
+    .skeleton-box {
+      background: linear-gradient(90deg, rgba(255, 255, 255, 0.04) 25%, rgba(255, 255, 255, 0.085) 50%, rgba(255, 255, 255, 0.04) 75%);
+      background-size: 200% 100%;
+      animation: skeletonShimmer 1.35s infinite linear;
     }
 
-    @keyframes shimmer {
-      100% {
-        left: 100%;
-      }
+    @keyframes skeletonShimmer {
+      0% { background-position: 200% 0; }
+      100% { background-position: -200% 0; }
     }
 
     .skeleton-image {
@@ -475,61 +674,35 @@
       border-radius: 6px;
     }
 
-    .skeleton-line.title {
-      width: 82%;
-      height: 14px;
-    }
-
-    .skeleton-line.link {
-      width: 48%;
-      height: 10px;
-    }
-
-    .skeleton-line.price {
-      width: 38%;
-      height: 15px;
-      margin-top: 4px;
-    }
-
-    .skeleton-btn {
-      width: 100%;
-      height: 34px;
-      border-radius: 11px;
-      margin-top: 2px;
-    }
+    .skeleton-line.title { width: 88%; height: 14px; }
+    .skeleton-line.link { width: 58%; }
+    .skeleton-line.price { width: 46%; height: 16px; margin-top: 4px; }
+    .skeleton-btn { width: 100%; height: 34px; border-radius: 10px; }
 
     .product-card {
-      background: linear-gradient(180deg, #16161b 0%, var(--card-bg) 100%);
+      background: linear-gradient(180deg, #17171c 0%, var(--card-bg) 100%);
       border: 1px solid var(--border-color);
-      border-radius: 18px;
+      border-radius: 16px;
       overflow: hidden;
       display: flex;
       flex-direction: column;
-      position: relative;
-      box-shadow: var(--inset-highlight), 0 8px 24px rgba(0, 0, 0, 0.36);
-      transition: border-color 0.24s ease, box-shadow 0.24s ease, transform 0.18s cubic-bezier(0.22, 1, 0.36, 1);
+      box-shadow: var(--inset-highlight), 0 8px 22px rgba(0, 0, 0, 0.35);
+      transition: border-color 0.2s ease, transform 0.2s ease;
     }
 
     .product-card:hover {
-      border-color: rgba(229, 198, 151, 0.24);
-      box-shadow: var(--inset-gold), 0 12px 28px rgba(0, 0, 0, 0.45);
-    }
-
-    .product-card:active {
-      transform: scale(0.986);
-      border-color: rgba(229, 198, 151, 0.32);
+      border-color: rgba(229, 198, 151, 0.22);
     }
 
     .image-container {
       position: relative;
       width: 100%;
       aspect-ratio: 3 / 4;
-      background-color: #17171c;
+      background-color: #16171c;
       overflow: hidden;
       cursor: pointer;
     }
 
-    /* Тонкая editorial-виньетка внизу фото */
     .image-container::after {
       content: "";
       position: absolute;
@@ -844,6 +1017,11 @@
       transition: opacity 0.24s ease, visibility 0.24s ease;
     }
 
+    /* Карточка быстрого просмотра открывается строго поверх корзины */
+    #quickViewModal {
+      z-index: 260;
+    }
+
     .modal-overlay.open {
       opacity: 1;
       visibility: visible;
@@ -869,7 +1047,6 @@
       transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
     }
 
-    /* Аккуратный grab-индикатор сверху шторки */
     .modal-content::before {
       content: "";
       width: 38px;
@@ -1325,6 +1502,7 @@
       </select>
     </div>
     <button type="button" id="sortPriceBtn" class="sort-price-btn" onclick="cyclePriceSort()">⇅ Цена</button>
+    <button type="button" id="railToggleBtn" class="rail-toggle-btn" onclick="toggleRailMode()" aria-label="Режим вешалки">Рейл</button>
   </div>
 
   <div id="resetFiltersBar" class="reset-filters-bar">
@@ -1343,6 +1521,34 @@
     </div>
   </div>
 
+  <!-- Сцена «Вешалка / Рейл шефа» -->
+  <section id="railStage" class="rail-stage" aria-label="Вешалка шефа">
+    <div class="rail-top-meta">
+      <span>Вешалка шефа</span>
+      <span id="railCounterPill" class="rail-counter-pill">1 / 1</span>
+    </div>
+    <div class="rail-bar-wrap">
+      <div class="rail-metal-rod"></div>
+      <div class="rail-center-notch"></div>
+    </div>
+    <div id="railViewport" class="rail-viewport"></div>
+    <div id="railActivePanel" class="rail-active-panel">
+      <div class="rail-active-top">
+        <div>
+          <div id="railActiveTitle" class="rail-active-title">Выберите вещь</div>
+          <div id="railActiveSub" class="rail-active-sub"></div>
+        </div>
+        <div id="railActivePrice" class="rail-active-price">0 ЛЕЙ</div>
+      </div>
+      <div class="rail-active-controls">
+        <button type="button" id="railLikeBtn" class="rail-like-btn" onclick="toggleRailActiveFavorite()" aria-label="В избранное">♥</button>
+        <button type="button" class="rail-open-btn" onclick="openRailActiveQuickView()">Открыть</button>
+        <button type="button" id="railCartBtn" class="action-btn rail-cart-btn" onclick="toggleRailActiveCart()">В корзину</button>
+      </div>
+    </div>
+    <div class="rail-hint-line">Свайпай плечики по рейлу • Свайп карточки вверх — в корзину</div>
+  </section>
+
   <div id="catalog" class="catalog-grid"></div>
 
   <button id="scrollTopBtn" class="scroll-top-btn" onclick="scrollToTop()" aria-label="Наверх">↑</button>
@@ -1355,7 +1561,7 @@
     <div class="cart-action-text">Корзина</div>
   </div>
 
-  <!-- Шторка быстрого просмотра вещи -->
+  <!-- Шторка быстрого просмотра вещи (открывается поверх корзины) -->
   <div id="quickViewModal" class="modal-overlay" onclick="closeQuickViewModal(event)">
     <div class="modal-content" onclick="event.stopPropagation()">
       <div class="modal-header">
@@ -1414,7 +1620,6 @@
   </div>
 
   <script>
-    // Поставь false, когда закончишь смотреть внешний вид скелетонов
     const PREVIEW_SKELETONS = false;
 
     const SIZE_ORDER_MAP = {
@@ -1459,6 +1664,15 @@
     let toastTimeoutId = null;
     let selectedDeliveryMethod = 'Личная встреча Кишинёв';
     let priceSortMode = 'shuffle';
+
+    // Состояние режима «Рейл»
+    let isRailMode = false;
+    let railProducts = [];
+    let railActiveIndex = 0;
+    let railRafId = null;
+    let railTouchStartX = 0;
+    let railTouchStartY = 0;
+    let railTouchTargetId = null;
 
     const CSV_URL = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vQd7Cly6op0lIJW7DB7ari7rIN9OP_Q_wt3xeykDCjahiyIBp4kY6qzsI-zLbcndE6BFzLntFgUWMek/pub?output=csv';
 
@@ -1560,6 +1774,339 @@
       }, duration);
     }
 
+    /* Звуки: обычный клик и щелчок плечика на рейле */
+    function ensureAudioContext() {
+      const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+      if (!AudioContextClass) return null;
+      if (!audioCtx) {
+        audioCtx = new AudioContextClass();
+      }
+      if (audioCtx.state === 'suspended') {
+        audioCtx.resume().catch(() => {});
+      }
+      return audioCtx;
+    }
+
+    function playClickSound() {
+      try {
+        const ctx = ensureAudioContext();
+        if (!ctx) return;
+
+        const now = ctx.currentTime;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(520, now);
+        osc.frequency.exponentialRampToValueAtTime(840, now + 0.06);
+
+        gain.gain.setValueAtTime(0.08, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.065);
+
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+
+        osc.start(now);
+        osc.stop(now + 0.07);
+      } catch (e) {}
+    }
+
+    function playRailTickSound() {
+      try {
+        const ctx = ensureAudioContext();
+        if (!ctx || ctx.state !== 'running') return;
+
+        const now = ctx.currentTime;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(340, now);
+        osc.frequency.exponentialRampToValueAtTime(145, now + 0.022);
+
+        gain.gain.setValueAtTime(0.055, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.024);
+
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+
+        osc.start(now);
+        osc.stop(now + 0.026);
+      } catch (e) {}
+    }
+
+    /* ================= ЛОГИКА «РЕЙЛА ШЕФА» ================= */
+    function toggleRailMode() {
+      blurSearchInput();
+      triggerHaptic('impact', 'light');
+      isRailMode = !isRailMode;
+
+      const btn = document.getElementById('railToggleBtn');
+      if (btn) {
+        btn.classList.toggle('active', isRailMode);
+        btn.textContent = isRailMode ? 'Сетка' : 'Рейл';
+      }
+
+      trackCatalogEvent('toggle_rail_mode', { enabled: isRailMode });
+      filterProducts();
+    }
+
+    function renderRailView(products) {
+      const railStage = document.getElementById('railStage');
+      const catalogGrid = document.getElementById('catalog');
+      const railViewport = document.getElementById('railViewport');
+
+      if (!railStage || !catalogGrid || !railViewport) return;
+
+      if (!isRailMode || !products || products.length === 0) {
+        railStage.classList.remove('visible');
+        catalogGrid.classList.remove('hidden-by-rail');
+        return;
+      }
+
+      railProducts = products;
+      if (railActiveIndex >= railProducts.length) {
+        railActiveIndex = 0;
+      }
+
+      catalogGrid.classList.add('hidden-by-rail');
+      railStage.classList.add('visible');
+
+      const fragment = document.createDocumentFragment();
+      railProducts.forEach((item, index) => {
+        const strId = String(item.id);
+        const inCart = cart.includes(strId);
+        const safePhoto = escapeHtml(item.photo || '');
+        const safeTitle = escapeHtml(item.title || 'Без названия');
+        const safeSize = escapeHtml(item.size || '');
+
+        const holder = document.createElement('div');
+        holder.className = `rail-hanger-item${index === railActiveIndex ? ' is-center' : ''}${inCart ? ' in-cart' : ''}`;
+        holder.setAttribute('data-rail-index', String(index));
+        holder.setAttribute('data-product-id', strId);
+
+        holder.innerHTML = `
+          <div class="rail-hanger-hook"></div>
+          <div class="rail-hanger-card">
+            <div class="rail-photo-wrap">
+              <img class="rail-photo" src="${safePhoto}" alt="${safeTitle}" loading="lazy" onerror="this.src='https://via.placeholder.com/300x400?text=No+Photo'">
+              ${safeSize ? `<span class="product-size">${safeSize}</span>` : ''}
+              <span class="rail-in-cart-tag">В корзине ✓</span>
+            </div>
+          </div>
+        `;
+        fragment.appendChild(holder);
+      });
+
+      railViewport.innerHTML = '';
+      railViewport.appendChild(fragment);
+
+      requestAnimationFrame(() => {
+        scrollToRailIndex(railActiveIndex, false);
+        updateRailTransformsAndSelection(false);
+        updateRailActivePanel();
+      });
+    }
+
+    function scrollToRailIndex(index, smooth = true) {
+      const railViewport = document.getElementById('railViewport');
+      if (!railViewport) return;
+      const items = railViewport.querySelectorAll('.rail-hanger-item');
+      const target = items[index];
+      if (!target) return;
+
+      const viewportCenter = railViewport.clientWidth / 2;
+      const targetCenter = target.offsetLeft + target.offsetWidth / 2;
+      const left = Math.max(0, targetCenter - viewportCenter);
+
+      railViewport.scrollTo({
+        left,
+        behavior: smooth ? 'smooth' : 'auto'
+      });
+    }
+
+    function updateRailTransformsAndSelection(emitFeedback = true) {
+      const railViewport = document.getElementById('railViewport');
+      if (!railViewport || !isRailMode) return;
+
+      const items = railViewport.querySelectorAll('.rail-hanger-item');
+      if (!items.length) return;
+
+      const centerX = railViewport.scrollLeft + railViewport.clientWidth / 2;
+      let closestIndex = 0;
+      let minDistance = Infinity;
+
+      items.forEach((item, idx) => {
+        const itemCenter = item.offsetLeft + item.offsetWidth / 2;
+        const delta = itemCenter - centerX;
+        const absDist = Math.abs(delta);
+
+        if (absDist < minDistance) {
+          minDistance = absDist;
+          closestIndex = idx;
+        }
+
+        const norm = Math.max(-2.2, Math.min(2.2, delta / 195));
+        const absNorm = Math.abs(norm);
+        const scale = Math.max(0.84, 1.05 - absNorm * 0.13);
+        const rotateY = Math.max(-26, Math.min(26, -norm * 15));
+        const translateY = Math.min(12, absNorm * 6);
+        const opacity = Math.max(0.55, 1 - absNorm * 0.24);
+
+        item.style.transform = `translateY(${translateY.toFixed(1)}px) scale(${scale.toFixed(3)}) rotateY(${rotateY.toFixed(1)}deg)`;
+        item.style.opacity = opacity.toFixed(2);
+      });
+
+      if (closestIndex !== railActiveIndex) {
+        railActiveIndex = closestIndex;
+        items.forEach((item, idx) => {
+          item.classList.toggle('is-center', idx === railActiveIndex);
+        });
+        updateRailActivePanel();
+
+        if (emitFeedback) {
+          triggerHaptic('selection');
+          playRailTickSound();
+        }
+      }
+    }
+
+    function updateRailActivePanel() {
+      const item = railProducts[railActiveIndex];
+      const counterEl = document.getElementById('railCounterPill');
+      const titleEl = document.getElementById('railActiveTitle');
+      const subEl = document.getElementById('railActiveSub');
+      const priceEl = document.getElementById('railActivePrice');
+      const likeBtn = document.getElementById('railLikeBtn');
+      const cartBtn = document.getElementById('railCartBtn');
+
+      if (!item) return;
+      const strId = String(item.id);
+      const isLiked = favorites.includes(strId);
+      const inCart = cart.includes(strId);
+
+      if (counterEl) {
+        counterEl.textContent = `${railActiveIndex + 1} / ${railProducts.length}`;
+      }
+      if (titleEl) {
+        titleEl.textContent = item.title || 'Без названия';
+      }
+      if (subEl) {
+        const subParts = [];
+        if (item.size) subParts.push(`Размер: ${item.size}`);
+        if (item.category) subParts.push(item.category);
+        subEl.textContent = subParts.join(' • ');
+      }
+      if (priceEl) {
+        priceEl.textContent = `${item.price || 0} ЛЕЙ`;
+      }
+      if (likeBtn) {
+        likeBtn.classList.toggle('liked', isLiked);
+      }
+      if (cartBtn) {
+        cartBtn.classList.toggle('in-cart', inCart);
+        cartBtn.textContent = inCart ? 'В корзине ✓' : 'В корзину';
+      }
+    }
+
+    function syncRailItemStateInDOM(id) {
+      if (!isRailMode) return;
+      const strId = String(id);
+      const railViewport = document.getElementById('railViewport');
+      if (railViewport) {
+        const safeId = strId.replace(/"/g, '\"');
+        const holder = railViewport.querySelector(`.rail-hanger-item[data-product-id="${safeId}"]`);
+        if (holder) {
+          holder.classList.toggle('in-cart', cart.includes(strId));
+        }
+      }
+      const activeItem = railProducts[railActiveIndex];
+      if (activeItem && String(activeItem.id) === strId) {
+        updateRailActivePanel();
+      }
+    }
+
+    function toggleRailActiveFavorite() {
+      const item = railProducts[railActiveIndex];
+      if (!item) return;
+      toggleFavorite(item.id);
+      pulseElement(document.getElementById('railLikeBtn'), 'pulse', 220);
+      updateRailActivePanel();
+    }
+
+    function toggleRailActiveCart() {
+      const item = railProducts[railActiveIndex];
+      if (!item) return;
+      toggleCart(item.id);
+      pulseElement(document.getElementById('railCartBtn'), 'pulse', 200);
+      updateRailActivePanel();
+    }
+
+    function openRailActiveQuickView() {
+      const item = railProducts[railActiveIndex];
+      if (!item) return;
+      openQuickView(item.id);
+    }
+
+    (function setupRailInteractions() {
+      const railViewport = document.getElementById('railViewport');
+      if (!railViewport) return;
+
+      railViewport.addEventListener('scroll', () => {
+        if (railRafId !== null) return;
+        railRafId = requestAnimationFrame(() => {
+          railRafId = null;
+          updateRailTransformsAndSelection(true);
+        });
+      }, { passive: true });
+
+      railViewport.addEventListener('touchstart', (e) => {
+        ensureAudioContext();
+        const t = e.touches && e.touches[0];
+        if (!t) return;
+        railTouchStartX = t.clientX;
+        railTouchStartY = t.clientY;
+        const holder = e.target.closest('.rail-hanger-item');
+        railTouchTargetId = holder ? String(holder.getAttribute('data-product-id') || '') : null;
+      }, { passive: true });
+
+      railViewport.addEventListener('touchend', (e) => {
+        const t = e.changedTouches && e.changedTouches[0];
+        if (!t || !railTouchTargetId) return;
+        const dx = t.clientX - railTouchStartX;
+        const dy = t.clientY - railTouchStartY;
+
+        if (dy < -48 && Math.abs(dy) > Math.abs(dx) * 1.35) {
+          const safeId = railTouchTargetId.replace(/"/g, '\"');
+          const holder = railViewport.querySelector(`.rail-hanger-item[data-product-id="${safeId}"]`);
+          if (holder) {
+            pulseElement(holder, 'swipe-up-boost', 240);
+          }
+          if (!cart.includes(railTouchTargetId)) {
+            toggleCart(railTouchTargetId);
+          } else {
+            triggerHaptic('impact', 'light');
+            showToast('Вещь уже в корзине ✓');
+          }
+        }
+        railTouchTargetId = null;
+      }, { passive: true });
+
+      railViewport.addEventListener('click', (e) => {
+        const holder = e.target.closest('.rail-hanger-item');
+        if (!holder) return;
+        const idx = Number(holder.getAttribute('data-rail-index'));
+        const productId = String(holder.getAttribute('data-product-id') || '');
+        if (Number.isNaN(idx) || !productId) return;
+
+        if (idx === railActiveIndex) {
+          openQuickView(productId);
+        } else {
+          scrollToRailIndex(idx, true);
+        }
+      });
+    })();
+
     function getActiveFavoriteEntries() {
       return favorites
         .map(id => {
@@ -1615,15 +2162,20 @@
       triggerHaptic('impact', 'light');
       trackCatalogEvent('ask_about_favorites', { count: favEntries.length });
 
-      let text = "👋 Привет! Подскажи, пожалуйста, по вещам из моего избранного:\n\n";
+      let text = "👋 Привет! Подскажи, пожалуйста, по вещам из моего избранного:
+
+";
       favEntries.forEach((entry, idx) => {
         const p = entry.product;
         const statusSuffix = entry.isAvailable ? '' : ' (уточнить наличие)';
-        text += `${idx + 1}. ${p.title} (${p.size || 'размер уточнить'}) — ${p.price || '0'} ЛЕЙ${statusSuffix}\n`;
+        text += `${idx + 1}. ${p.title} (${p.size || 'размер уточнить'}) — ${p.price || '0'} ЛЕЙ${statusSuffix}
+`;
         if (p.post_link && p.post_link !== '#') {
-          text += `🔗 ${p.post_link}\n`;
+          text += `🔗 ${p.post_link}
+`;
         }
-        text += `\n`;
+        text += `
+`;
       });
 
       sendMessageToManager(text.trim());
@@ -1792,7 +2344,7 @@
       const cartBar = document.getElementById('cartBar');
       if (!btn) return;
 
-      const isScrolled = window.scrollY > 350;
+      const isScrolled = !isRailMode && window.scrollY > 350;
       const isCartVisible = cartBar && cartBar.classList.contains('visible');
 
       btn.classList.toggle('visible', isScrolled);
@@ -1839,39 +2391,6 @@
       }
     }
 
-    function playClickSound() {
-      try {
-        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
-        if (!AudioContextClass) return;
-
-        if (!audioCtx) {
-          audioCtx = new AudioContextClass();
-        }
-        if (audioCtx.state === 'suspended') {
-          audioCtx.resume();
-        }
-
-        const now = audioCtx.currentTime;
-        const osc = audioCtx.createOscillator();
-        const gain = audioCtx.createGain();
-
-        osc.type = 'sine';
-        osc.frequency.setValueAtTime(520, now);
-        osc.frequency.exponentialRampToValueAtTime(840, now + 0.06);
-
-        gain.gain.setValueAtTime(0.08, now);
-        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.065);
-
-        osc.connect(gain);
-        gain.connect(audioCtx.destination);
-
-        osc.start(now);
-        osc.stop(now + 0.07);
-      } catch (e) {
-        console.warn('Звук недоступен:', e);
-      }
-    }
-
     function getParsedSizes(sizeStr) {
       if (!sizeStr) return [];
       return String(sizeStr).split('/').map(s => s.trim().toUpperCase()).filter(Boolean);
@@ -1889,9 +2408,7 @@
         } else {
           hf.impactOccurred(style);
         }
-      } catch (e) {
-        console.warn('Haptic feedback недоступен:', e);
-      }
+      } catch (e) {}
     }
 
     function syncTelegramVerticalSwipes() {
@@ -1935,12 +2452,12 @@
     }
 
     function handleTelegramBackButton() {
-      if (document.getElementById('cartModal')?.classList.contains('open')) {
-        closeCartModalDirect();
-        return;
-      }
       if (document.getElementById('quickViewModal')?.classList.contains('open')) {
         closeQuickViewDirect();
+        return;
+      }
+      if (document.getElementById('cartModal')?.classList.contains('open')) {
+        closeCartModalDirect();
         return;
       }
       try {
@@ -1950,10 +2467,10 @@
 
     document.addEventListener('keydown', (event) => {
       if (event.key === 'Escape') {
-        if (document.getElementById('cartModal')?.classList.contains('open')) {
-          closeCartModalDirect();
-        } else if (document.getElementById('quickViewModal')?.classList.contains('open')) {
+        if (document.getElementById('quickViewModal')?.classList.contains('open')) {
           closeQuickViewDirect();
+        } else if (document.getElementById('cartModal')?.classList.contains('open')) {
+          closeCartModalDirect();
         }
       }
     });
@@ -1999,9 +2516,7 @@
         if (savedDelivery === 'Личная встреча Кишинёв' || savedDelivery === 'Доставка почтой по Молдове/ПМР') {
           selectedDeliveryMethod = savedDelivery;
         }
-      } catch (e) {
-        console.error("Данные из localStorage не загружены", e);
-      }
+      } catch (e) {}
       applyDeliveryMethodUI();
     }
 
@@ -2016,18 +2531,14 @@
       try {
         localStorage.setItem('shmotshef_favorites', JSON.stringify(favorites));
         saveSnapshots();
-      } catch (e) {
-        console.error("Избранное не сохранено", e);
-      }
+      } catch (e) {}
     }
 
     function saveCart() {
       try {
         localStorage.setItem('shmotshef_cart', JSON.stringify(cart));
         saveSnapshots();
-      } catch (e) {
-        console.error("Корзина не сохранена", e);
-      }
+      } catch (e) {}
     }
 
     function saveDeliveryPreference(method) {
@@ -2042,9 +2553,7 @@
           savedAt: Date.now(),
           items: products
         }));
-      } catch (e) {
-        console.warn('Не удалось закэшировать каталог:', e);
-      }
+      } catch (e) {}
     }
 
     function loadCatalogCache() {
@@ -2055,9 +2564,7 @@
         if (parsed && Array.isArray(parsed.items) && parsed.items.length > 0) {
           return parsed.items;
         }
-      } catch (e) {
-        console.warn('Ошибка чтения кэша каталога:', e);
-      }
+      } catch (e) {}
       return null;
     }
 
@@ -2085,7 +2592,7 @@
 
     function parseCSV(text) {
       try {
-        const cleanText = String(text || '').replace(/^\uFEFF/, '');
+        const cleanText = String(text || '').replace(/^﻿/, '');
         if (!cleanText.trim()) return [];
 
         const rows = [];
@@ -2107,8 +2614,12 @@
           } else if (ch === ',' && !inQuotes) {
             row.push(current.trim());
             current = '';
-          } else if ((ch === '\n' || ch === '\r') && !inQuotes) {
-            if (ch === '\r' && next === '\n') i++;
+          } else if ((ch === '
+' || ch === '
+') && !inQuotes) {
+            if (ch === '
+' && next === '
+') i++;
             row.push(current.trim());
             if (row.some(cell => cell !== '')) {
               rows.push(row);
@@ -2165,7 +2676,6 @@
 
         return parsedList;
       } catch (err) {
-        console.error("Ошибка парсинга CSV:", err);
         return [];
       }
     }
@@ -2249,7 +2759,7 @@
       const strId = String(id);
       const catalogEl = document.getElementById('catalog');
       if (catalogEl) {
-        const safeId = strId.replace(/"/g, '\\"');
+        const safeId = strId.replace(/"/g, '\"');
         const card = catalogEl.querySelector(`.product-card[data-product-id="${safeId}"]`);
         if (card) {
           const isLiked = favorites.includes(strId);
@@ -2276,6 +2786,8 @@
           }
         }
       }
+
+      syncRailItemStateInDOM(strId);
 
       if (quickViewProductId === strId) {
         syncQuickViewState(animate);
@@ -2314,7 +2826,8 @@
       const hasValidLink = product.post_link && product.post_link !== '#';
       const shareSummary = `${product.title} • Размер: ${product.size || 'уточнить'} • ${product.price || '0'} ЛЕЙ`;
       const shareFullText = hasValidLink
-        ? `${shareSummary}\n${product.post_link}`
+        ? `${shareSummary}
+${product.post_link}`
         : shareSummary;
 
       if (window.Telegram && window.Telegram.WebApp && window.Telegram.WebApp.openTelegramLink && hasValidLink) {
@@ -2455,6 +2968,7 @@
 
     function renderProducts(products) {
       const catalogEl = document.getElementById('catalog');
+      const railStage = document.getElementById('railStage');
       if (!catalogEl) return;
 
       updateCounters();
@@ -2462,10 +2976,20 @@
       updateFavoritesReminderUI();
 
       if (isCatalogLoading && currentTab === 'catalog' && allProducts.length === 0) {
+        if (railStage) railStage.classList.remove('visible');
+        catalogEl.classList.remove('hidden-by-rail');
         renderSkeletons(6);
         return;
       }
 
+      if (isRailMode && products && products.length > 0) {
+        renderRailView(products);
+        updateScrollTopBtn();
+        return;
+      }
+
+      if (railStage) railStage.classList.remove('visible');
+      catalogEl.classList.remove('hidden-by-rail');
       catalogEl.innerHTML = '';
 
       if (!products || products.length === 0) {
@@ -2534,6 +3058,7 @@
       });
 
       catalogEl.appendChild(fragment);
+      updateScrollTopBtn();
     }
 
     document.getElementById('catalog')?.addEventListener('click', (event) => {
@@ -2610,18 +3135,15 @@
           });
           sizeSelect.value = sizes.includes(currentSize) ? currentSize : 'all';
         }
-      } catch (e) {
-        console.error("Ошибка фильтров:", e);
-      }
+      } catch (e) {}
     }
 
     function filterProducts() {
       try {
+        railActiveIndex = 0;
         updateFilterControlsUI();
         renderProducts(getFilteredList());
-      } catch (e) {
-        console.error("Ошибка фильтрации:", e);
-      }
+      } catch (e) {}
     }
 
     function showToast(text) {
@@ -2654,7 +3176,8 @@
       openedPostId = String(id);
       syncAllOpenedPostLinksInDOM();
 
-      showToast("Для просмотра сверни каталог👆🏻\nПост успешно открыт✅");
+      showToast("Для просмотра сверни каталог👆🏻
+Пост успешно открыт✅");
       openTelegramLinkSafe(safeUrl);
     }
 
@@ -2855,7 +3378,7 @@
       updateFavoritesReminderUI();
       syncCardStateInDOM(strId);
 
-      const safeId = strId.replace(/"/g, '\\"');
+      const safeId = strId.replace(/"/g, '\"');
       const row = document.querySelector(`#cartItemsList .cart-item-row[data-cart-id="${safeId}"]`);
       if (row) row.remove();
 
@@ -2888,22 +3411,29 @@
       const commentText = commentInput ? commentInput.value.trim().slice(0, 300) : '';
       const availableEntries = getCartEntries().filter(e => e.isAvailable);
 
-      let orderText = "🛍 Заказ из каталога «ОДЕЖДА У ШЕФА🥩»:\n\n";
+      let orderText = "🛍 Заказ из каталога «ОДЕЖДА У ШЕФА🥩»:
+
+";
       let totalSum = 0;
 
       availableEntries.forEach(({ product }, index) => {
         const sizeLabel = product.size ? ` (${product.size})` : '';
-        orderText += `${index + 1}. ${product.title}${sizeLabel} — ${product.price || 0} ЛЕЙ\n`;
+        orderText += `${index + 1}. ${product.title}${sizeLabel} — ${product.price || 0} ЛЕЙ
+`;
         if (includeLinks && product.post_link && product.post_link !== '#') {
-          orderText += `🔗 ${product.post_link}\n`;
+          orderText += `🔗 ${product.post_link}
+`;
         }
-        orderText += `\n`;
+        orderText += `
+`;
         totalSum += Number(product.price) || 0;
       });
 
-      orderText += `📦 Получение: ${selectedDeliveryMethod}\n`;
+      orderText += `📦 Получение: ${selectedDeliveryMethod}
+`;
       if (commentText) {
-        orderText += `💬 Комментарий: ${commentText}\n`;
+        orderText += `💬 Комментарий: ${commentText}
+`;
       }
       orderText += `💰 Общая сумма: ${totalSum} ЛЕЙ`;
       return orderText.trim();
@@ -2995,9 +3525,8 @@
               updateFavoritesReminderUI();
             }
           })
-          .catch(err => {
+          .catch(() => {
             if (reqId !== catalogRequestSeq) return;
-            console.error('Ошибка загрузки таблицы', err);
             const cached = loadCatalogCache();
             if (cached && allProducts.length === 0) {
               allProducts = cached;
