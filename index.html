@@ -342,7 +342,6 @@
       margin-top: 14px;
     }
 
-    /* Блок подсказки во вкладке «Избранное» */
     .fav-reminder-card {
       display: none;
       flex-direction: column;
@@ -419,7 +418,6 @@
       }
     }
 
-    /* Скелетоны карточек */
     .skeleton-card {
       background-color: var(--card-bg);
       border: 1px solid var(--border-color);
@@ -529,7 +527,6 @@
       cursor: pointer;
     }
 
-    /* Тонкая editorial-виньетка внизу фото */
     .image-container::after {
       content: "";
       position: absolute;
@@ -827,7 +824,6 @@
       box-shadow: 0 4px 14px rgba(229, 198, 151, 0.16);
     }
 
-    /* Премиальные модалки и шторки */
     .modal-overlay {
       position: fixed;
       top: 0; left: 0; right: 0; bottom: 0;
@@ -842,6 +838,10 @@
       visibility: hidden;
       pointer-events: none;
       transition: opacity 0.24s ease, visibility 0.24s ease;
+    }
+
+    #quickViewModal {
+      z-index: 220;
     }
 
     .modal-overlay.open {
@@ -869,7 +869,6 @@
       transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
     }
 
-    /* Аккуратный grab-индикатор сверху шторки */
     .modal-content::before {
       content: "";
       width: 38px;
@@ -944,7 +943,6 @@
       color: var(--text-main);
     }
 
-    /* Шторка быстрого просмотра товара */
     .quick-view-image-wrap {
       position: relative;
       width: 100%;
@@ -1414,7 +1412,6 @@
   </div>
 
   <script>
-    // Поставь false, когда закончишь смотреть внешний вид скелетонов
     const PREVIEW_SKELETONS = false;
 
     const SIZE_ORDER_MAP = {
@@ -1935,12 +1932,12 @@
     }
 
     function handleTelegramBackButton() {
-      if (document.getElementById('cartModal')?.classList.contains('open')) {
-        closeCartModalDirect();
-        return;
-      }
       if (document.getElementById('quickViewModal')?.classList.contains('open')) {
         closeQuickViewDirect();
+        return;
+      }
+      if (document.getElementById('cartModal')?.classList.contains('open')) {
+        closeCartModalDirect();
         return;
       }
       try {
@@ -1950,10 +1947,10 @@
 
     document.addEventListener('keydown', (event) => {
       if (event.key === 'Escape') {
-        if (document.getElementById('cartModal')?.classList.contains('open')) {
-          closeCartModalDirect();
-        } else if (document.getElementById('quickViewModal')?.classList.contains('open')) {
+        if (document.getElementById('quickViewModal')?.classList.contains('open')) {
           closeQuickViewDirect();
+        } else if (document.getElementById('cartModal')?.classList.contains('open')) {
+          closeCartModalDirect();
         }
       }
     });
@@ -2245,6 +2242,15 @@
       updateFilteredCatalogCount();
     }
 
+    function syncCartModalRows() {
+      if (!document.getElementById('cartModal')?.classList.contains('open')) return;
+      if (cart.length === 0) {
+        closeCartModal();
+      } else {
+        renderCartModalRows();
+      }
+    }
+
     function syncCardStateInDOM(id, animate = false) {
       const strId = String(id);
       const catalogEl = document.getElementById('catalog');
@@ -2339,7 +2345,6 @@
       }
     }
 
-    /* Шторка быстрого просмотра */
     function openQuickView(id) {
       blurSearchInput();
       const info = findAnyProductInfo(id);
@@ -2422,6 +2427,7 @@
       const modal = document.getElementById('quickViewModal');
       if (modal) modal.classList.remove('open');
       quickViewProductId = null;
+      syncCartModalRows();
       syncBodyModalLock();
       syncBackButton();
     }
@@ -3024,7 +3030,6 @@
       loadCatalog();
     }
 
-    // Старт
     const qvShareIconEl = document.getElementById('qvShareIcon');
     if (qvShareIconEl) qvShareIconEl.innerHTML = PAPER_PLANE_SVG;
 
